@@ -105,26 +105,26 @@ def main():
     mod = r1["modelos"]
     modelos_txt = f"{mod['claude'][0]} · {mod['codex'][0]} · {mod['gemini'][0]}"
 
-    # 01 — "todos os testes passaram" × o que o revisor achou (extra E1: frete, 2 casas)
-    caso = RAIZ / "bancada" / "casos" / "02-frete"
+    # 01 — "todos os testes passaram" × o que o revisor achou (extra E3: slug, normalização)
+    caso = RAIZ / "bancada" / "casos" / "07-normaliza"
     t = subprocess.run([sys.executable, "-m", "unittest", "-v", "test_codigo"], cwd=caso, capture_output=True, text=True)
-    saida_testes = "\n".join(l for l in t.stderr.splitlines() if l.strip() and not l.startswith("-"))
-    e1 = next(x for x in extras["extras"] if x["id"] == "E1")
-    caso_json = next(c for c in r1["por_caso"] if c["caso"] == "02-frete")
-    achado = next(a for a in caso_json["achados"] if a["fid"] == e1["achados"][1])
-    real = subprocess.run([sys.executable, "-c", "from codigo import calcular_frete; print(repr(calcular_frete(1, '01310-100', 50)))"],
+    saida_testes = "\n".join(re.sub(r" \(test_codigo\.[^)]*\)", "", l)
+                              for l in t.stderr.splitlines() if l.strip() and not l.startswith("-"))
+    e3 = next(x for x in extras["extras"] if x["id"] == "E3")
+    caso_json = next(c for c in r1["por_caso"] if c["caso"] == "07-normaliza")
+    achado = next(a for a in caso_json["achados"] if a["fid"] == e3["achados"][0])
+    real = subprocess.run([sys.executable, "-c", "from codigo import slug; print(repr(slug('loja—central')))"],
                           cwd=caso, capture_output=True, text=True).stdout.strip()
     corpo = (f"<div class='grid' style='grid-template-columns:1fr 1fr'>"
-             f"<div class=card><span class='tag ok'>testes</span><pre style='margin-top:20px;font-size:21px'>{e(saida_testes)}</pre></div>"
+             f"<div class=card><span class='tag ok'>testes</span><pre style='margin-top:20px;font-size:23px'>{e(saida_testes)}</pre></div>"
              f"<div class=card><span class='tag bad'>defeito que passou</span>"
-             f"<p style='margin:22px 0 10px'>A regra pede <b>2 casas</b>. O frete de 1 kg sai:</p>"
-             f"<pre style='font-size:34px;color:var(--bad)'>{e(real)}</pre>"
-             f"<p class=mut style='margin:16px 0 10px;font-size:24px'>Achado do {NOME[achado['papel']]} (linha {achado['linha']}):</p>"
+             f"<p style='margin:22px 0 10px'>A regra: o que não é letra nem número <b>vira hífen</b>.</p>"
+             f"<pre style='font-size:32px'>slug('loja—central')</pre><pre style='font-size:36px;color:var(--bad);margin-top:6px'>→ {e(real)}</pre>"
+             f"<p class=mut style='margin:18px 0 10px;font-size:24px'>Achado do {NOME[achado['papel']]} (linha {achado['linha']}):</p>"
              f"<p style='font-size:25px'>“{e(corta(achado['descricao'], 4, 400))}”</p>"
-             f"<p class=mut style='margin-top:16px;font-size:23px'>Quem achou: {', '.join(NOME[p] for p in e1['acharam'])}. "
-             f"A 1ª passada do Claude não achou.</p></div></div>")
-    pagina("01-testes-passaram", "prova real · bancada, caso do frete",
-           "“Todos os testes passaram.” <em>E estava errado.</em>", corpo, "resultados/extras.json · E1")
+             f"<p class=mut style='margin-top:16px;font-size:23px'>Só o Codex achou. A 1ª passada do Claude e os outros revisores, não.</p></div></div>")
+    pagina("01-testes-passaram", "prova real · bancada, normalização de texto",
+           "“Todos os testes passaram.” <em>E estava errado.</em>", corpo, "resultados/extras.json · E3")
 
     # 02 — os 4 níveis
     niveis = [("1", "Perguntar", "Segunda opinião às cegas: o outro faz a mesma tarefa sem ver a sua. Depois você compara onde divergem."),
@@ -211,7 +211,7 @@ def main():
         aud = "\n".join(l for l in aud.splitlines() if l.strip() not in ("python", "```", "```python") and not l.startswith("###"))
         corpo = (f"<div class=grid style='grid-template-columns:1fr 1fr'><div class=grid style='gap:12px;align-content:start'>{''.join(etapas)}</div>"
                  f"<div class=card style='border-color:var(--amb)'><span class='tag amb'>auditor de contexto limpo</span>"
-                 f"<p class=mut style='margin-top:16px;font-size:22px'>O que ele achou que ninguém tinha visto:</p>"
+                 f"<p class=mut style='margin-top:16px;font-size:22px'>O que ele apontou (conferimos executando: tests/test_demo_laco.py):</p>"
                  f"<pre style='margin-top:10px;font-size:21px;white-space:pre-wrap'>{e(corta(aud, 4, 900))}</pre>"
                  f"<p style='margin-top:18px'><span class='tag ok'>VEREDITO: SEGUIU</span></p></div></div>")
         pagina("07-nivel4-laco", "nível 4 · laço", "Um <em>auditor que não viu nada</em> confere o feito", corpo,
@@ -258,20 +258,22 @@ def main():
     pe = avaliar.placar_extras(extras["extras"])
     ve = {k: (pe[k]["achados"], pe[k]["possiveis"]) for k in "abcde"}
     placar(ve, "11-placar-extras", "medido · defeitos reais que não plantamos",
-           f"Sozinho, o Claude achou <em>{ve['a'][0]} de {ve['a'][1]}</em>. Com o Codex, {ve['c'][0]}.",
-           "Só conta defeito que quebra regra escrita e tem reprodução que falha (curadoria nossa, depois da rodada). Amostra pequena.",
+           f"A revisão acrescentou <em>{ve['e'][0] - pe['_primeira']} defeitos reais</em> à lista do Claude",
+           "Os revisores só listavam o que faltava na lista do Claude. Só conta defeito que quebra regra escrita e tem reprodução que falha; "
+           "um conserto = um defeito (curadoria nossa, depois da rodada). Amostra pequena.",
            "resultados/extras.json · tests/test_extras.py")
 
-    # 12 — sobreposição: quem achou o que só ele achou
-    papeis_ = ("claude1",) + avaliar.REVISORES
-    lin = "".join(f"<tr><td style='padding:14px 0'>{NOME[p]}</td><td class=num style='text-align:right'>{pe['_por_papel'][p]}</td>"
-                  f"<td class=num style='text-align:right'>{pe['_so_ele'][p]}</td></tr>" for p in papeis_)
-    lista = "".join(f"<tr><td class=mono style='padding:8px 14px 8px 0;color:var(--amb)'>{x['id']}</td><td style='font-size:22px;padding:8px 0'>"
-                    f"{e(corta(x['descricao'], 1, 70))}</td><td style='font-size:20px;text-align:right' class=mut>{e(', '.join(NOME[p].split(',')[0] if p != 'claude2' else 'sessão nova' for p in x['acharam']))}</td></tr>"
-                    for x in extras["extras"])
-    pagina("12-sobreposicao", "medido · quem achou o quê", "Cada revisor acha <em>coisas diferentes</em>",
+    # 12 — o que cada revisor acrescentou (e o que só ele achou, entre os revisores)
+    lin = "".join(f"<tr><td style='padding:14px 0'>{NOME[p]}</td><td class=num style='text-align:right'>{pe['_acrescentou'][p]}</td>"
+                  f"<td class=num style='text-align:right'>{pe['_so_ele'][p]}</td></tr>" for p in avaliar.REVISORES)
+    curto = {"claude1": "1ª passada", "claude2": "sessão nova", "codex": "Codex", "gemini": "Gemini"}
+    lista = "".join(f"<tr><td class=mono style='padding:10px 14px 10px 0;color:var(--amb);vertical-align:top'>{x['id']}</td><td style='font-size:22px;padding:10px 0'>"
+                    f"{e(corta(x['descricao'], 1, 95))}</td><td style='font-size:20px;text-align:right;vertical-align:top;padding-left:14px' class=mut>"
+                    f"{e(', '.join(curto[p] for p in x['acharam']))}</td></tr>" for x in extras["extras"])
+    pagina("12-sobreposicao", "medido · o que cada revisor acrescentou", "O Codex acrescentou mais; <em>os outros, parte do mesmo</em>",
            f"<div class=grid style='grid-template-columns:0.8fr 1.2fr'><div class=card><table style='width:100%;font-size:30px'>"
-           f"<tr class=mut style='font-size:22px'><td>quem</td><td style='text-align:right'>achou</td><td style='text-align:right'>só ele</td></tr>{lin}</table></div>"
+           f"<tr class=mut style='font-size:22px'><td>revisor</td><td style='text-align:right'>acrescentou</td><td style='text-align:right'>só ele</td></tr>{lin}</table>"
+           f"<p class=mut style='margin-top:22px;font-size:22px'>A 1ª passada do Claude já tinha achado {pe['_primeira']} dos {len(extras['extras'])}.</p></div>"
            f"<div class=card><table style='width:100%'>{lista}</table></div></div>",
            "resultados/extras.json")
 

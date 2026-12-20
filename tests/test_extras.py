@@ -39,7 +39,7 @@ class TestExtras(unittest.TestCase):
                 continue
             caso = next(c for c in b["por_caso"] if c["caso"] == e["caso"])
             achados = {a["fid"]: a for a in caso["achados"]}
-            self.assertEqual(sorted(achados[f]["papel"] for f in e["achados"]), sorted(e["acharam"]), e["id"])
+            self.assertEqual(sorted({achados[f]["papel"] for f in e["achados"]}), sorted(e["acharam"]), e["id"])
             for f in e["achados"]:
                 self.assertIsNone(caso["veredito"].get(f), f"{e['id']} {f} já estava no gabarito")
 
@@ -63,6 +63,9 @@ class TestExtras(unittest.TestCase):
         self.assertEqual(tot["e"]["achados"], len({e["id"] for e in self.dados["extras"]
                                                      if set(e["acharam"]) & {"claude1", "codex", "gemini"}}))
         self.assertLessEqual(tot["a"]["achados"], tot["b"]["achados"])
+        self.assertEqual(tot["a"]["achados"], tot["_primeira"])
+        for p in avaliar.REVISORES:
+            self.assertLessEqual(tot["_so_ele"][p], tot["_acrescentou"][p])
 
 
 if __name__ == "__main__":

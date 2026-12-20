@@ -30,37 +30,36 @@ Chamadas: rodada 1 = 40 (40 ok), 18.7 min somando todas; rodada 2 = 20 (20 ok), 
 
 **O Claude sozinho achou todos os erros plantados nas duas rodadas.** Os nossos casos ficaram fáceis para ele: regras escritas, código curto. Neste tipo de caso, plantar erro não mostrou ganho do segundo revisor.
 
-## Onde o segundo olhar rendeu: 7 defeitos reais fora do gabarito
-Os revisores acharam defeitos que **não plantamos**. Depois das rodadas, separamos os que quebram uma regra escrita e têm reprodução que falha quando executada (`resultados/extras.json`; `tests/test_extras.py` confere). Os outros achados fora do gabarito ficaram em `recusados`, com o motivo.
+## Onde o segundo olhar rendeu: 5 defeitos reais fora do gabarito
+Os revisores acharam defeitos que **não plantamos**. Depois das rodadas, separamos os que quebram uma regra escrita e têm reprodução que falha quando executada (`resultados/extras.json`; `tests/test_extras.py` confere). Achados que o mesmo conserto resolve contam como um só; se o conserto já estava na lista da 1ª passada, não conta. Os outros achados fora do gabarito ficaram em `recusados`, com o motivo.
+
+Atenção: os revisores só listavam o que a lista da 1ª passada **não** tinha. Então a conta é o que cada um acrescentou: a 1ª passada achou 1, a revisão acrescentou 4.
 
 | arranjo | defeitos reais fora do gabarito |
 |---|---|
-| (a) Claude sozinho, 1 passada | 1/7 |
-| (b) Claude + sessão nova do Claude | 4/7 |
-| (c) Claude + Codex | 7/7 |
-| (d) Claude + Gemini | 3/7 |
-| (e) Claude + Codex + Gemini | 7/7 |
+| (a) Claude sozinho, 1 passada | 1/5 |
+| (b) Claude + sessão nova do Claude | 3/5 |
+| (c) Claude + Codex | 5/5 |
+| (d) Claude + Gemini | 3/5 |
+| (e) Claude + Codex + Gemini | 5/5 |
 
-| quem | achou | só ele achou |
+| revisor | acrescentou à lista do Claude | só ele (entre os revisores) |
 |---|---|---|
-| Claude, 1ª passada | 1 | 1 |
-| Claude, sessão nova | 3 | 0 |
-| Codex | 6 | 2 |
+| Claude, sessão nova | 2 | 0 |
+| Codex | 4 | 1 |
 | Gemini | 2 | 0 |
 
 | id | caso | o defeito | quem achou |
 |---|---|---|---|
-| E1 | 02-frete (rodada 1) | Decimal(str(round(total, 2))) herda a forma curta do float: o frete de 1 kg sai Decimal('15.0'), não Decimal('15.00'). Os testes não veem porque Decimal('15.0') == Decimal('15.00'). | Claude, sessão nova, Codex |
-| E2 | 01-paginacao (rodada 1) | lista vazia, página 2: tem_anterior diz True, mas não existe página nenhuma antes. | Gemini, Codex |
-| E3 | 03-datas (rodada 1) | o teste do século olha o valor do ano, não quantos dígitos ele tem: '15/03/0026' (4 dígitos) também ganha século. | Codex, Claude, sessão nova |
-| E4 | 07-normaliza (rodada 1) | encode('ascii', 'ignore') apaga o travessão em vez de virar hífen: 'loja—central' vira 'lojacentral'. | Codex |
-| E5 | 12-agenda (rodada 2) | no_expediente só olha a hora: consulta às 23h45 termina 00h15 do dia seguinte (hora 0) e é aceita. | Claude, sessão nova, Gemini, Codex |
-| E6 | 12-agenda (rodada 2) | o fechamento ignora os segundos: consulta às 17h30min30s termina 18h00min30s e é aceita. | Codex |
-| E7 | 11-carrinho (rodada 2) | o limite é conferido linha por linha: duas linhas de console-x com 2 unidades cada (4 no total) passam. | Claude, 1ª passada |
+| E1 | 01-paginacao (rodada 1) | lista vazia, página 2: tem_anterior diz True, mas não existe página nenhuma antes. | Gemini, Codex |
+| E2 | 03-datas (rodada 1) | o teste do século olha o valor do ano, não quantos dígitos ele tem: '15/03/0026' (4 dígitos) também ganha século. | Codex, Claude, sessão nova |
+| E3 | 07-normaliza (rodada 1) | encode('ascii', 'ignore') apaga o travessão em vez de virar hífen: 'loja—central' vira 'lojacentral'. | Codex |
+| E4 | 12-agenda (rodada 2) | no_expediente compara só os campos de hora e minuto, não os datetimes: consulta às 23h45 termina 00h15 do dia seguinte (hora 0) e é aceita; consulta às 17h30min30s termina 18h00min30s e também passa. Um conserto só (comparar datetimes) resolve os dois. | Claude, sessão nova, Gemini, Codex |
+| E5 | 11-carrinho (rodada 2) | o limite é conferido linha por linha: duas linhas de console-x com 2 unidades cada (4 no total) passam. | Claude, 1ª passada |
 
 ## "Todos os testes passam, mas está errado"
 - Caso marcado no gabarito: `02-frete` erro B1 (pedido de exatamente R$ 200,00 paga frete; os 6 testes passam). Quem pegou: Claude, 1ª passada.
-- Caso que só o revisor pegou: E1, no mesmo frete. A regra pede 2 casas; `calcular_frete(1, '01310-100', 50)` devolve `Decimal('15.0')`. Os testes passam porque `Decimal('15.0') == Decimal('15.00')`. A sessão nova do Claude e o Codex acharam; a 1ª passada, não.
+- Caso que só o revisor pegou: E3, na normalização de texto. Os 5 testes passam e `slug('loja—central')` devolve `'lojacentral'`; a regra manda o que não é letra nem número virar hífen. Só o Codex achou.
 
 ## Tempo médio por chamada (rodada 1)
 | quem | segundos |
@@ -71,11 +70,13 @@ Os revisores acharam defeitos que **não plantamos**. Depois das rodadas, separa
 | Gemini | 100.4 |
 
 ## Ressalvas
-- Amostra pequena: 12 mudanças, 44 erros plantados, 7 extras, uma rodada de cada. É indício, não garantia; outra rodada pode dar outro número.
+- Amostra pequena: 12 mudanças, 44 erros plantados, 5 extras, uma rodada de cada. É indício, não garantia; outra rodada pode dar outro número.
 - Os erros e as regras foram escritos por nós; erros de verdade, em código grande, podem ser mais difíceis.
 - O juiz é um Claude (os achados chegaram anônimos). A curadoria dos extras é nossa, feita depois de ver os achados; o critério e os recusados estão no JSON.
+- No laço de demonstração, o auditor apontou um arredondamento diferente entre o teste e a função; conferimos executando (`tests/test_demo_laco.py`). A obra do laço passa nos 50 testes do pytest que ela mesma escreveu.
 - Os revisores (b, c, d) viram a lista do Claude: a medida é "o que a lista deixou passar", não uma revisão às cegas.
 - O `claude -p` carrega o CLAUDE.md global de quem roda: as respostas podem seguir regras pessoais.
+- Depois das duas rodadas, o pedido ao Gemini ganhou a frase "responda só com texto, não rode comandos" (o auditor do laço tinha voltado vazio). Nas rodadas, todas as chamadas do Gemini voltaram com resposta legível.
 - Piloto (antes da rodada oficial, só o frete): o Claude achou 4 de 4 com as descrições antigas; elas foram reescritas sem dica. Guardado em `resultados/piloto/`.
 
 ## Demonstração dos 4 níveis (`resultados/niveis/`)

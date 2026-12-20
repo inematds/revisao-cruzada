@@ -24,9 +24,10 @@ class TestReadme(unittest.TestCase):
         pe = avaliar.placar_extras(self.ex)
         for k, (nome, _) in avaliar.ARRANJOS.items():
             self.assertIn(f"| ({k}) {nome} | {pe[k]['achados']}/{pe[k]['possiveis']} |", self.readme)
-        so = pe["_so_ele"]
-        self.assertIn(f"Codex {so['codex']}, Claude na 1ª passada {so['claude1']}, sessão nova do Claude {so['claude2']}, "
-                      f"Gemini {so['gemini']}.", self.readme)
+        ac, so = pe["_acrescentou"], pe["_so_ele"]
+        self.assertIn(f"a 1ª passada do Claude achou {pe['_primeira']}, e a revisão acrescentou {pe['e']['achados'] - pe['_primeira']}", self.readme)
+        self.assertIn(f"Codex {ac['codex']}, sessão nova do Claude {ac['claude2']}, Gemini {ac['gemini']}. Só o Codex achou {so['codex']};", self.readme)
+        self.assertIn(f"Sobraram {len(self.ex)}:", self.readme)
 
     def test_tempos(self):
         t = self.r1["tempo_medio_s"]

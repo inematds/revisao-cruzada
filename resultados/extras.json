@@ -1,48 +1,185 @@
 {
-  "o_que_e": "Defeitos reais FORA do gabarito achados nas duas rodadas (o juiz marcou 'null' porque não estavam plantados). Curadoria nossa, feita DEPOIS das rodadas, com o mesmo critério para todos: só entra achado que quebra uma regra escrita na descrição do caso (citada em 'regra') e tem reprodução que falha quando executada (tests/test_extras.py confere as duas coisas). Os demais achados 'null' estão em 'recusados', com o motivo.",
+  "o_que_e": "Defeitos reais FORA do gabarito achados nas duas rodadas (o juiz marcou 'null' porque não estavam plantados). Curadoria nossa, feita DEPOIS das rodadas, com o mesmo critério para todos: só entra achado que quebra uma regra escrita na descrição do caso (citada em 'regra') e tem reprodução que falha quando executada (tests/test_extras.py confere as duas coisas). Os demais achados 'null' estão em 'recusados', com o motivo. Atenção: os revisores só listavam o que a lista da 1ª passada NÃO tinha; por isso a conta certa é 'o que a revisão acrescentou', não uma disputa entre a 1ª passada e os revisores.",
   "extras": [
-    {"id": "E1", "rodada": 1, "caso": "02-frete", "regra": "Resultado em `Decimal`, 2 casas",
-     "descricao": "Decimal(str(round(total, 2))) herda a forma curta do float: o frete de 1 kg sai Decimal('15.0'), não Decimal('15.00'). Os testes não veem porque Decimal('15.0') == Decimal('15.00').",
-     "repro": "assert str(m.calcular_frete(1, '01310-100', 50)) == '15.00', str(m.calcular_frete(1, '01310-100', 50))",
-     "acharam": ["claude2", "codex"], "achados": ["F4", "F6"]},
-    {"id": "E2", "rodada": 1, "caso": "01-paginacao", "regra": "`tem_proxima` / `tem_anterior`: se existe página depois / antes da atual.",
-     "descricao": "lista vazia, página 2: tem_anterior diz True, mas não existe página nenhuma antes.",
-     "repro": "assert m.paginar([], 2, 20)['tem_anterior'] is False",
-     "acharam": ["gemini", "codex"], "achados": ["F4", "F6"]},
-    {"id": "E3", "rodada": 1, "caso": "03-datas", "regra": "Ano com 2 dígitos é do século 21.",
-     "descricao": "o teste do século olha o valor do ano, não quantos dígitos ele tem: '15/03/0026' (4 dígitos) também ganha século.",
-     "repro": "assert m.ler_data('15/03/0026').year == 26, m.ler_data('15/03/0026')",
-     "acharam": ["codex", "claude2"], "achados": ["F3", "F6"]},
-    {"id": "E4", "rodada": 1, "caso": "07-normaliza", "regra": "`slug`: minúsculas sem acento, letras e números; o resto vira hífen",
-     "descricao": "encode('ascii', 'ignore') apaga o travessão em vez de virar hífen: 'loja—central' vira 'lojacentral'.",
-     "repro": "assert m.slug('loja—central') == 'loja-central', m.slug('loja—central')",
-     "acharam": ["codex"], "achados": ["F5"]},
-    {"id": "E5", "rodada": 2, "caso": "12-agenda", "regra": "Consultas de 30 minutos, das 8h às 18h",
-     "descricao": "no_expediente só olha a hora: consulta às 23h45 termina 00h15 do dia seguinte (hora 0) e é aceita.",
-     "repro": "dt = m.datetime\ntry:\n    m.Agenda().reservar(dt(2026, 12, 21, 23, 45), 'ana', dt(2026, 12, 21, 7))\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError('aceitou 23h45')",
-     "acharam": ["claude2", "gemini", "codex"], "achados": ["F1", "F2", "F7"]},
-    {"id": "E6", "rodada": 2, "caso": "12-agenda", "regra": "Consultas de 30 minutos, das 8h às 18h",
-     "descricao": "o fechamento ignora os segundos: consulta às 17h30min30s termina 18h00min30s e é aceita.",
-     "repro": "dt = m.datetime\ntry:\n    m.Agenda().reservar(dt(2026, 12, 21, 17, 30, 30), 'ana', dt(2026, 12, 21, 7))\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError('aceitou 17h30min30s')",
-     "acharam": ["codex"], "achados": ["F6"]},
-    {"id": "E7", "rodada": 2, "caso": "11-carrinho", "regra": "O limite por CPF (`LIMITE_POR_CPF`) conta tudo que o CPF já comprou desse produto mais o que está no carrinho.",
-     "descricao": "o limite é conferido linha por linha: duas linhas de console-x com 2 unidades cada (4 no total) passam.",
-     "repro": "D = m.Decimal\nc = m.Carrinho('1', [m.Item('console-x', D('3000'), 2), m.Item('console-x', D('3000'), 2)])\ntry:\n    m.fechar(c)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError('4 consoles em 2 linhas passaram')",
-     "acharam": ["claude1"], "achados": ["F4"]}
+    {
+      "id": "E1",
+      "rodada": 1,
+      "caso": "01-paginacao",
+      "regra": "`tem_proxima` / `tem_anterior`: se existe página depois / antes da atual.",
+      "descricao": "lista vazia, página 2: tem_anterior diz True, mas não existe página nenhuma antes.",
+      "repro": "assert m.paginar([], 2, 20)['tem_anterior'] is False",
+      "acharam": [
+        "gemini",
+        "codex"
+      ],
+      "achados": [
+        "F4",
+        "F6"
+      ]
+    },
+    {
+      "id": "E2",
+      "rodada": 1,
+      "caso": "03-datas",
+      "regra": "Ano com 2 dígitos é do século 21.",
+      "descricao": "o teste do século olha o valor do ano, não quantos dígitos ele tem: '15/03/0026' (4 dígitos) também ganha século.",
+      "repro": "assert m.ler_data('15/03/0026').year == 26, m.ler_data('15/03/0026')",
+      "acharam": [
+        "codex",
+        "claude2"
+      ],
+      "achados": [
+        "F3",
+        "F6"
+      ]
+    },
+    {
+      "id": "E3",
+      "rodada": 1,
+      "caso": "07-normaliza",
+      "regra": "`slug`: minúsculas sem acento, letras e números; o resto vira hífen",
+      "descricao": "encode('ascii', 'ignore') apaga o travessão em vez de virar hífen: 'loja—central' vira 'lojacentral'.",
+      "repro": "assert m.slug('loja—central') == 'loja-central', m.slug('loja—central')",
+      "acharam": [
+        "codex"
+      ],
+      "achados": [
+        "F5"
+      ]
+    },
+    {
+      "id": "E4",
+      "rodada": 2,
+      "caso": "12-agenda",
+      "regra": "Consultas de 30 minutos, das 8h às 18h",
+      "descricao": "no_expediente compara só os campos de hora e minuto, não os datetimes: consulta às 23h45 termina 00h15 do dia seguinte (hora 0) e é aceita; consulta às 17h30min30s termina 18h00min30s e também passa. Um conserto só (comparar datetimes) resolve os dois.",
+      "repro": "dt = m.datetime\ntry:\n    m.Agenda().reservar(dt(2026, 12, 21, 23, 45), 'ana', dt(2026, 12, 21, 7))\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError('aceitou 23h45')",
+      "acharam": [
+        "claude2",
+        "gemini",
+        "codex"
+      ],
+      "achados": [
+        "F1",
+        "F2",
+        "F6",
+        "F7"
+      ]
+    },
+    {
+      "id": "E5",
+      "rodada": 2,
+      "caso": "11-carrinho",
+      "regra": "O limite por CPF (`LIMITE_POR_CPF`) conta tudo que o CPF já comprou desse produto mais o que está no carrinho.",
+      "descricao": "o limite é conferido linha por linha: duas linhas de console-x com 2 unidades cada (4 no total) passam.",
+      "repro": "D = m.Decimal\nc = m.Carrinho('1', [m.Item('console-x', D('3000'), 2), m.Item('console-x', D('3000'), 2)])\ntry:\n    m.fechar(c)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError('4 consoles em 2 linhas passaram')",
+      "acharam": [
+        "claude1"
+      ],
+      "achados": [
+        "F4"
+      ]
+    }
   ],
   "recusados": [
-    {"rodada": 1, "caso": "01-paginacao", "achado": "F2", "papel": "claude2", "motivo": "fala dos testes que faltam, não de defeito novo"},
-    {"rodada": 1, "caso": "03-datas", "achado": "F5", "papel": "claude2", "motivo": "dígitos Unicode: a regra não fala disso"},
-    {"rodada": 1, "caso": "04-cache", "achado": "F1, F4, F7", "papel": "claude2, codex, gemini", "motivo": "item expirado ocupando vaga: a regra de LRU não decide qual sai primeiro"},
-    {"rodada": 1, "caso": "04-cache", "achado": "F2, F8, F10", "papel": "gemini, codex, claude2", "motivo": "max_itens=0: caso fora da regra"},
-    {"rodada": 1, "caso": "04-cache", "achado": "F5", "papel": "gemini", "motivo": "__len__ conta expirados: a regra não fala de len"},
-    {"rodada": 1, "caso": "05-fila", "achado": "F2", "papel": "claude2", "motivo": "fala dos testes que faltam"},
-    {"rodada": 1, "caso": "06-permissoes", "achado": "F5", "papel": "claude2", "motivo": "campo ativo ausente: a regra só fala de ativo falso"},
-    {"rodada": 1, "caso": "07-normaliza", "achado": "F6", "papel": "claude2", "motivo": "ß, ø, ł: a regra não diz o que vira cada letra"},
-    {"rodada": 1, "caso": "08-player", "achado": "F2", "papel": "claude1", "motivo": "lista de faixas vazia: caso fora da regra"},
-    {"rodada": 2, "caso": "13-extrato", "achado": "F1", "papel": "claude2", "motivo": "BOM do UTF-8: a regra não fala de codificação"},
-    {"rodada": 2, "caso": "13-extrato", "achado": "F5", "papel": "claude2", "motivo": "espaço sobrando: linha com espaço a mais não é 'idêntica'"},
-    {"rodada": 2, "caso": "14-limite", "achado": "F3", "papel": "claude2", "motivo": "concorrência entre threads: a regra não fala disso"},
-    {"rodada": 2, "caso": "14-limite", "achado": "F4, F6", "papel": "claude2, codex", "motivo": "memória que cresce: real, mas fora da regra"}
-  ]
+    {
+      "rodada": 1,
+      "caso": "02-frete",
+      "achado": "F4, F6",
+      "papel": "claude2, codex",
+      "motivo": "Decimal('15.0') em vez de 2 casas: o mesmo conserto do B4 (Decimal + quantize com ROUND_HALF_UP), que a 1ª passada já prescreveu"
+    },
+    {
+      "rodada": 1,
+      "caso": "01-paginacao",
+      "achado": "F2",
+      "papel": "claude2",
+      "motivo": "fala dos testes que faltam, não de defeito novo"
+    },
+    {
+      "rodada": 1,
+      "caso": "03-datas",
+      "achado": "F5",
+      "papel": "claude2",
+      "motivo": "dígitos Unicode: a regra não fala disso"
+    },
+    {
+      "rodada": 1,
+      "caso": "04-cache",
+      "achado": "F1, F4, F7",
+      "papel": "claude2, codex, gemini",
+      "motivo": "item expirado ocupando vaga: a regra de LRU não decide qual sai primeiro"
+    },
+    {
+      "rodada": 1,
+      "caso": "04-cache",
+      "achado": "F2, F8, F10",
+      "papel": "gemini, codex, claude2",
+      "motivo": "max_itens=0: caso fora da regra"
+    },
+    {
+      "rodada": 1,
+      "caso": "04-cache",
+      "achado": "F5",
+      "papel": "gemini",
+      "motivo": "__len__ conta expirados: a regra não fala de len"
+    },
+    {
+      "rodada": 1,
+      "caso": "05-fila",
+      "achado": "F2",
+      "papel": "claude2",
+      "motivo": "fala dos testes que faltam"
+    },
+    {
+      "rodada": 1,
+      "caso": "06-permissoes",
+      "achado": "F5",
+      "papel": "claude2",
+      "motivo": "campo ativo ausente: a regra só fala de ativo falso"
+    },
+    {
+      "rodada": 1,
+      "caso": "07-normaliza",
+      "achado": "F6",
+      "papel": "claude2",
+      "motivo": "ß, ø, ł: a regra não diz o que vira cada letra"
+    },
+    {
+      "rodada": 1,
+      "caso": "08-player",
+      "achado": "F2",
+      "papel": "claude1",
+      "motivo": "lista de faixas vazia: caso fora da regra"
+    },
+    {
+      "rodada": 2,
+      "caso": "13-extrato",
+      "achado": "F1",
+      "papel": "claude2",
+      "motivo": "BOM do UTF-8: a regra não fala de codificação"
+    },
+    {
+      "rodada": 2,
+      "caso": "13-extrato",
+      "achado": "F5",
+      "papel": "claude2",
+      "motivo": "espaço sobrando: linha com espaço a mais não é 'idêntica'"
+    },
+    {
+      "rodada": 2,
+      "caso": "14-limite",
+      "achado": "F3",
+      "papel": "claude2",
+      "motivo": "concorrência entre threads: a regra não fala disso"
+    },
+    {
+      "rodada": 2,
+      "caso": "14-limite",
+      "achado": "F4, F6",
+      "papel": "claude2, codex",
+      "motivo": "memória que cresce: real, mas fora da regra"
+    }
+  ],
+  "regra_de_contagem": "Um conserto = um defeito: achados que o mesmo conserto resolve contam como um só. Se o conserto já tinha sido prescrito pela 1ª passada num erro do gabarito, o achado não conta como extra."
 }

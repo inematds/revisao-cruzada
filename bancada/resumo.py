@@ -63,15 +63,19 @@ def main():
         "",
         f"## Onde o segundo olhar rendeu: {len(ex['extras'])} defeitos reais fora do gabarito",
         "Os revisores acharam defeitos que **não plantamos**. Depois das rodadas, separamos os que quebram uma regra escrita e têm reprodução que "
-        "falha quando executada (`resultados/extras.json`; `tests/test_extras.py` confere). Os outros achados fora do gabarito ficaram em `recusados`, com o motivo.",
+        "falha quando executada (`resultados/extras.json`; `tests/test_extras.py` confere). Achados que o mesmo conserto resolve contam como um só; "
+        "se o conserto já estava na lista da 1ª passada, não conta. Os outros achados fora do gabarito ficaram em `recusados`, com o motivo.",
+        "",
+        f"Atenção: os revisores só listavam o que a lista da 1ª passada **não** tinha. Então a conta é o que cada um acrescentou: "
+        f"a 1ª passada achou {pe['_primeira']}, a revisão acrescentou {pe['e']['achados'] - pe['_primeira']}.",
         "",
         "| arranjo | defeitos reais fora do gabarito |", "|---|---|",
     ]
     for k, (nome, _) in avaliar.ARRANJOS.items():
         out.append(f"| ({k}) {nome} | {pe[k]['achados']}/{pe[k]['possiveis']} |")
-    out += ["", "| quem | achou | só ele achou |", "|---|---|---|"]
-    for p in ("claude1",) + avaliar.REVISORES:
-        out.append(f"| {NOME[p]} | {pe['_por_papel'][p]} | {pe['_so_ele'][p]} |")
+    out += ["", "| revisor | acrescentou à lista do Claude | só ele (entre os revisores) |", "|---|---|---|"]
+    for p in avaliar.REVISORES:
+        out.append(f"| {NOME[p]} | {pe['_acrescentou'][p]} | {pe['_so_ele'][p]} |")
     out += ["", "| id | caso | o defeito | quem achou |", "|---|---|---|---|"]
     for x in ex["extras"]:
         out.append(f"| {x['id']} | {x['caso']} (rodada {x['rodada']}) | {x['descricao']} | {', '.join(NOME[p] for p in x['acharam'])} |")
@@ -80,8 +84,8 @@ def main():
         "## \"Todos os testes passam, mas está errado\"",
         f"- Caso marcado no gabarito: `{tp['caso']}` erro {tp['erro']} (pedido de exatamente R$ 200,00 paga frete; os 6 testes passam). "
         f"Quem pegou: {', '.join(NOME[p] for p in tp['acharam'])}.",
-        "- Caso que só o revisor pegou: E1, no mesmo frete. A regra pede 2 casas; `calcular_frete(1, '01310-100', 50)` devolve `Decimal('15.0')`. "
-        "Os testes passam porque `Decimal('15.0') == Decimal('15.00')`. A sessão nova do Claude e o Codex acharam; a 1ª passada, não.",
+        "- Caso que só o revisor pegou: E3, na normalização de texto. Os 5 testes passam e `slug('loja—central')` devolve `'lojacentral'`; "
+        "a regra manda o que não é letra nem número virar hífen. Só o Codex achou.",
         "",
         "## Tempo médio por chamada (rodada 1)",
         "| quem | segundos |", "|---|---|",
@@ -95,8 +99,11 @@ def main():
         f"{len(ex['extras'])} extras, uma rodada de cada. É indício, não garantia; outra rodada pode dar outro número.",
         "- Os erros e as regras foram escritos por nós; erros de verdade, em código grande, podem ser mais difíceis.",
         "- O juiz é um Claude (os achados chegaram anônimos). A curadoria dos extras é nossa, feita depois de ver os achados; o critério e os recusados estão no JSON.",
+        "- No laço de demonstração, o auditor apontou um arredondamento diferente entre o teste e a função; conferimos executando (`tests/test_demo_laco.py`). A obra do laço passa nos 50 testes do pytest que ela mesma escreveu.",
         "- Os revisores (b, c, d) viram a lista do Claude: a medida é \"o que a lista deixou passar\", não uma revisão às cegas.",
         "- O `claude -p` carrega o CLAUDE.md global de quem roda: as respostas podem seguir regras pessoais.",
+        "- Depois das duas rodadas, o pedido ao Gemini ganhou a frase \"responda só com texto, não rode comandos\" (o auditor do laço tinha voltado vazio). "
+        "Nas rodadas, todas as chamadas do Gemini voltaram com resposta legível.",
         "- Piloto (antes da rodada oficial, só o frete): o Claude achou 4 de 4 com as descrições antigas; elas foram reescritas sem dica. Guardado em `resultados/piloto/`.",
         "",
         "## Demonstração dos 4 níveis (`resultados/niveis/`)",

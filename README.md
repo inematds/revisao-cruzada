@@ -41,21 +41,21 @@ Bancada com mudanças de código pequenas e realistas (paginação, frete, datas
 
 O Claude sozinho achou todos os erros que plantamos. Nossos casos ficaram fáceis para ele: código curto, regras escritas.
 
-**Defeitos reais que não plantamos** (os revisores acharam; ficaram só os que quebram uma regra escrita e têm reprodução que falha):
+**Defeitos reais que não plantamos.** Os revisores acharam defeitos fora do gabarito. Ficaram só os que quebram uma regra escrita e têm reprodução que falha; achados que o mesmo conserto resolve contam como um só. Sobraram 5: a 1ª passada do Claude achou 1, e a revisão acrescentou 4 à lista dele.
 
-| arranjo | defeitos achados |
+| arranjo | defeitos reais fora do gabarito |
 |---|---|
-| (a) Claude sozinho, 1 passada | 1/7 |
-| (b) Claude + sessão nova do Claude | 4/7 |
-| (c) Claude + Codex | 7/7 |
-| (d) Claude + Gemini | 3/7 |
-| (e) Claude + Codex + Gemini | 7/7 |
+| (a) Claude sozinho, 1 passada | 1/5 |
+| (b) Claude + sessão nova do Claude | 3/5 |
+| (c) Claude + Codex | 5/5 |
+| (d) Claude + Gemini | 3/5 |
+| (e) Claude + Codex + Gemini | 5/5 |
 
-Quem achou o que só ele achou: Codex 2, Claude na 1ª passada 1, sessão nova do Claude 0, Gemini 0.
-"Todos os testes passaram, mas está errado": no frete, a regra pede 2 casas e o frete de 1 kg sai `Decimal('15.0')`. Os 6 testes passam porque `Decimal('15.0') == Decimal('15.00')`. A sessão nova do Claude e o Codex pegaram; a 1ª passada, não.
+Cada revisor só listava o que a lista do Claude não tinha. O que cada um acrescentou: Codex 4, sessão nova do Claude 2, Gemini 2. Só o Codex achou 1; tudo o que a sessão nova e o Gemini acharam, o Codex também achou.
+"Todos os testes passaram, mas está errado": na normalização de texto os 5 testes passam, e `slug('loja—central')` devolve `'lojacentral'` (a regra manda o travessão virar hífen). Só o Codex pegou. O caso que plantamos com essa cara (frete de R$ 200,00 cobrando frete) o Claude pegou sozinho.
 Tempo médio por chamada: Claude 11 s, sessão nova do Claude 15 s, Codex 8 s, Gemini 100 s.
 
-**Ressalva:** amostra pequena (12 mudanças, 44 erros plantados, 7 extras, uma rodada de cada). Os extras foram separados por nós depois da rodada, com o critério escrito em `resultados/extras.json`. É indício, não garantia.
+**Ressalva:** amostra pequena (12 mudanças, 44 erros plantados, 5 extras, uma rodada de cada). Os extras foram separados por nós depois da rodada, com o critério escrito em `resultados/extras.json`. Os revisores viram a lista do Claude, então não dá para comparar a 1ª passada com eles de igual para igual. É indício, não garantia.
 
 ---
 
@@ -115,7 +115,7 @@ Para medir: ⚙️ `python3 rc.py medir` → 🤖 1ª passada do Claude, depois 
 - Sem tela, o `agy -p` nega comando de terminal sem avisar e volta vazio. O `rc.py` manda tudo no texto e pede resposta só em texto; se ainda vier vazio, a chamada é marcada como falha, nunca como "não achou nada".
 - O Gemini foi o mais lento (cerca de 100 s por chamada contra 8 a 15 s dos outros).
 - Numa demonstração, o Claude disse que "rodou em Python" as entradas, mas o `rc.py` chama o Claude sem ferramentas. A frase era falsa. Por isso o método pede a prova (linha, entrada que quebra), não a palavra do modelo.
-- No laço de demonstração, o Codex divergiu do plano nas 3 rodadas: o `rc.py` parou antes de executar, como deve. Para mostrar o laço inteiro rodamos de novo com `--seguir-sem-acordo`; o auditor Gemini, de contexto limpo, achou num teste um arredondamento que só passava por coincidência.
+- No laço de demonstração, o Codex divergiu do plano nas 3 rodadas: o `rc.py` parou antes de executar, como deve. Para mostrar o laço inteiro rodamos de novo com `--seguir-sem-acordo`; o auditor Gemini, de contexto limpo, apontou num teste um arredondamento diferente do da função, que só passava porque nenhum valor testado caía no meio centavo. Conferimos: com 0,15 o teste espera 0,16 e a função dá 0,17 (`tests/test_demo_laco.py`).
 - O `claude -p` carrega o seu `CLAUDE.md` global: as respostas podem seguir as suas regras pessoais.
 - Cada chamada gasta cota da sua assinatura. O teto de rodadas existe para isso.
 

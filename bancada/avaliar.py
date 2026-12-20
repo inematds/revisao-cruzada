@@ -121,11 +121,16 @@ def placar(casos):
 
 
 def placar_extras(extras):
-    """Mesmos arranjos, contados sobre os defeitos reais fora do gabarito (resultados/extras.json)."""
+    """Defeitos reais fora do gabarito (resultados/extras.json).
+
+    Os revisores só listavam o que a lista da 1ª passada não tinha. Então o que se mede é quanto cada
+    revisor ACRESCENTOU à lista do Claude, e "só ele" vale entre os revisores (a 1ª passada não entra).
+    """
+    base = sum(1 for x in extras if "claude1" in x["acharam"])
     tot = {}
     for k, (_, papeis) in ARRANJOS.items():
         tot[k] = {"achados": sum(1 for x in extras if set(x["acharam"]) & set(papeis)), "possiveis": len(extras)}
-    por = {p: sum(1 for x in extras if p in x["acharam"]) for p in ("claude1",) + REVISORES}
-    so = {p: sum(1 for x in extras if x["acharam"] == [p]) for p in ("claude1",) + REVISORES}
-    tot["_por_papel"], tot["_so_ele"] = por, so
+    acrescentou = {p: sum(1 for x in extras if p in x["acharam"] and "claude1" not in x["acharam"]) for p in REVISORES}
+    so = {p: sum(1 for x in extras if [r for r in x["acharam"] if r in REVISORES] == [p]) for p in REVISORES}
+    tot["_primeira"], tot["_acrescentou"], tot["_so_ele"] = base, acrescentou, so
     return tot
