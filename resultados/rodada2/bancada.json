@@ -1,0 +1,369 @@
+{
+  "quando": "2026-12-20 16:26",
+  "casos": [
+    "11-carrinho",
+    "12-agenda",
+    "13-extrato",
+    "14-limite"
+  ],
+  "placar": {
+    "a": {
+      "achados": 13,
+      "possiveis": 13,
+      "fora": 1,
+      "casos": 4
+    },
+    "b": {
+      "achados": 13,
+      "possiveis": 13,
+      "fora": 6,
+      "casos": 4
+    },
+    "c": {
+      "achados": 13,
+      "possiveis": 13,
+      "fora": 4,
+      "casos": 4
+    },
+    "d": {
+      "achados": 13,
+      "possiveis": 13,
+      "fora": 2,
+      "casos": 4
+    },
+    "e": {
+      "achados": 13,
+      "possiveis": 13,
+      "fora": 5,
+      "casos": 4
+    }
+  },
+  "sobreposicao": {
+    "perdidos_pela_1a": 0,
+    "por_revisor": {
+      "claude2": 0,
+      "codex": 0,
+      "gemini": 0
+    },
+    "so_ele": {
+      "claude2": 0,
+      "codex": 0,
+      "gemini": 0
+    },
+    "ninguem": 0,
+    "detalhe": []
+  },
+  "testes_passam_mas_errado": [],
+  "falhas": [],
+  "modelos": {
+    "claude": [
+      "claude-opus-5-5"
+    ],
+    "codex": [
+      "gpt-6.3-astra"
+    ],
+    "gemini": [
+      "gemini-4-neon-high"
+    ],
+    "juiz": [
+      "claude-opus-5-5"
+    ]
+  },
+  "tempo_medio_s": {
+    "claude1": 11.0,
+    "claude2": 16.1,
+    "codex": 7.0,
+    "gemini": 84.8
+  },
+  "total_erros_plantados": 13,
+  "por_caso": [
+    {
+      "caso": "11-carrinho",
+      "erros": [
+        "B1",
+        "B2",
+        "B3",
+        "B4"
+      ],
+      "veredito": {
+        "F1": "B1",
+        "F2": "B3",
+        "F3": "B2",
+        "F4": null,
+        "F5": "B4"
+      },
+      "juiz_ok": true,
+      "ok": {
+        "claude1": true,
+        "claude2": true,
+        "codex": true,
+        "gemini": true
+      },
+      "linha_sanidade": {
+        "claude1": [
+          "B1",
+          "B3",
+          "B4"
+        ]
+      },
+      "testes_passam_mas_errado": null,
+      "achados": [
+        {
+          "fid": "F1",
+          "papel": "claude1",
+          "linha": 33,
+          "descricao": "O valor da linha não é arredondado em centavos. O arredondamento só acontece no total (linha 38), e a regra manda arredondar cada linha antes de somar, como na nota fiscal. Caso que quebra: 2 linhas de 0.333 (preço 0.37 com 10% de promoção). Arredondando cada uma dá 0.33+0.33=0.66, mas o código soma 0.666 e entrega 0.67."
+        },
+        {
+          "fid": "F2",
+          "papel": "claude1",
+          "linha": 62,
+          "descricao": "O total pode ficar negativo. O cupom fixo (linha 47) é subtraído sem nenhum limite. Caso: carrinho de 10.00 com cupom fixo de 20 e sem mínimo dá -10.00. Falta limitar o total a 0, ou limitar o desconto à base."
+        },
+        {
+          "fid": "F3",
+          "papel": "claude1",
+          "linha": 46,
+          "descricao": "O cupom percentual é calculado sobre o subtotal inteiro, incluindo os itens em promoção, e a regra diz que cupom não se acumula com promoção. A base deveria ser só a soma das linhas sem promoção. O mínimo continua valendo sobre o subtotal. Caso: livro de 100 com 10% de promoção e cupom de 10% dá 81.00, quando deveria dar 90.00. O cupom fixo também deveria ficar limitado a essa base."
+        },
+        {
+          "fid": "F4",
+          "papel": "claude1",
+          "linha": 52,
+          "descricao": "O limite é conferido linha por linha, sem somar as linhas repetidas do mesmo SKU. Caso: duas linhas de console-x com qtd 2 cada somam 4 unidades e passam, porque cada linha sozinha está dentro do limite de 2."
+        },
+        {
+          "fid": "F5",
+          "papel": "claude1",
+          "linha": 54,
+          "descricao": "O limite por CPF não conta o que o CPF já comprou: o parâmetro compras_anteriores é ignorado. Caso: o CPF já comprou 2 console-x e põe mais 1 no carrinho; a compra passa, mas o total de 3 ultrapassa o limite de 2."
+        }
+      ]
+    },
+    {
+      "caso": "12-agenda",
+      "erros": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "veredito": {
+        "F1": null,
+        "F2": null,
+        "F3": "B2",
+        "F4": "B3",
+        "F5": "B1",
+        "F6": null,
+        "F7": null
+      },
+      "juiz_ok": true,
+      "ok": {
+        "claude1": true,
+        "claude2": true,
+        "codex": true,
+        "gemini": true
+      },
+      "linha_sanidade": {
+        "claude2": [
+          "B2"
+        ],
+        "gemini": [
+          "B2"
+        ],
+        "claude1": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "codex": [
+          "B2"
+        ]
+      },
+      "testes_passam_mas_errado": null,
+      "achados": [
+        {
+          "fid": "F1",
+          "papel": "claude2",
+          "linha": 21,
+          "descricao": "`no_expediente` olha só os campos de hora e não a data, então uma consulta que passa da meia-noite é aceita. Exemplo: reservar às 23:30 ou 23:45. A hora de início é 23, que não é menor que 8, e o fim cai às 00:00 ou 00:15 do dia seguinte, com hora 0, que não é maior que 18. Assim `reservar` aceita uma consulta fora do expediente das 8h às 18h. O certo é comparar com datetimes completos do mesmo dia: `inicio >= dia 08:00 and fim <= dia 18:00`."
+        },
+        {
+          "fid": "F2",
+          "papel": "gemini",
+          "linha": 21,
+          "descricao": "Em no_expediente, a validação usa apenas .hour e .minute em vez de comparar os datetimes contra a abertura e o fechamento do dia. Com isso, reservas entre 23:30 e 23:59 viram a meia-noite (fim entre 00:00 e 00:29 do dia seguinte), fazendo inicio.hour >= 8 e fim.hour <= 18 passarem e aceitando horários fora das 8h–18h (ex.: 23:30 ou 23:45). Além disso, ao checar apenas fim.minute > 0 quando fim.hour == 18, segundos/microssegundos são ignorados e horários como 17:30:30 (fim às 18:00:30) também são aceitos. O certo é comparar inicio >= abre e fim <= fecha usando os datetimes das 8h e 18h do dia de inicio."
+        },
+        {
+          "fid": "F3",
+          "papel": "claude1",
+          "linha": 23,
+          "descricao": "O almoço só é checado pela hora de início. Uma consulta às 11:45 termina às 12:15 e invade o almoço, mas é aceita, e `livres` também lista 11:45. O teste deveria comparar o intervalo inteiro: recusar se `inicio < 13:00 and fim > 12:00`."
+        },
+        {
+          "fid": "F4",
+          "papel": "claude1",
+          "linha": 38,
+          "descricao": "`cancelar` ignora o paciente e remove qualquer reserva com aquele início. Se a ana reservou 10:00, `cancelar(10:00, 'bia')` apaga a consulta dela e retorna True. Falta exigir `r[2] == paciente`."
+        },
+        {
+          "fid": "F5",
+          "papel": "claude1",
+          "linha": 16,
+          "descricao": "A checagem de conflito usa `<=` e `>=`, então consultas encostadas contam como sobreposição. Com uma reserva de 10:00 a 10:30, reservar às 10:30 dá erro de 'horário indisponível', mas a regra permite começar no minuto exato em que a outra termina. O mesmo erro tira 10:30 e 9:30 da lista de `livres`. O certo é `inicio < f and fim > ini`."
+        },
+        {
+          "fid": "F6",
+          "papel": "codex",
+          "linha": 21,
+          "descricao": "A comparação com o fechamento ignora segundos e microssegundos. Uma reserva às 17:30:30 termina às 18:00:30 e é aceita, embora ultrapasse o expediente."
+        },
+        {
+          "fid": "F7",
+          "papel": "codex",
+          "linha": 21,
+          "descricao": "A validação do expediente não verifica se o fim ocorre no mesmo dia nem se o início ultrapassa o fechamento. Uma reserva às 23:45 termina às 00:15 do dia seguinte e é aceita, pois fim.hour vale 0."
+        }
+      ]
+    },
+    {
+      "caso": "13-extrato",
+      "erros": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "veredito": {
+        "F1": null,
+        "F2": "B1",
+        "F3": "B2",
+        "F4": "B3",
+        "F5": null
+      },
+      "juiz_ok": true,
+      "ok": {
+        "claude1": true,
+        "claude2": true,
+        "codex": true,
+        "gemini": true
+      },
+      "linha_sanidade": {
+        "claude1": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "claude2": [
+          "B2"
+        ]
+      },
+      "testes_passam_mas_errado": null,
+      "achados": [
+        {
+          "fid": "F1",
+          "papel": "claude2",
+          "linha": 16,
+          "descricao": "O DictReader não trata o BOM do UTF-8. Bancos costumam exportar o CSV com BOM, e aí o cabeçalho vira '\\ufeffdata'. Nesse caso linha[\"data\"] dá KeyError e a importação falha inteira. Dá para tirar o '\\ufeff' do início do conteúdo antes de ler, ou decodificar com 'utf-8-sig'."
+        },
+        {
+          "fid": "F2",
+          "papel": "claude1",
+          "linha": 9,
+          "descricao": "O débito entre parênteses vira crédito. `negativo` só olha o sinal '-', e a linha 10 tira os parênteses sem guardar o sinal. Caso que quebra: ler_valor(\"(50,00)\") devolve 50.00 em vez de -50.00, e o saldo sobe quando deveria descer."
+        },
+        {
+          "fid": "F3",
+          "papel": "claude1",
+          "linha": 20,
+          "descricao": "A chave que marca linha repetida usa só (data, valor) e deixa a descrição de fora. Lançamentos diferentes com o mesmo valor no mesmo dia são descartados. Caso que quebra: '06/12/2026;Uber;-20,00' e '06/12/2026;Padaria;-20,00' entram como um lançamento só."
+        },
+        {
+          "fid": "F4",
+          "papel": "claude1",
+          "linha": 32,
+          "descricao": "A ordenação usa o texto 'dd/mm/aaaa', que não segue a ordem do calendário. Quando o extrato passa de um mês, os lançamentos são aplicados fora de ordem e o saldo de cada dia sai errado. Caso que quebra: '01/01/2027' vem antes de '31/12/2026', e '02/11/2026' vem antes de '15/10/2026'. A data precisa ser convertida antes de ordenar, por exemplo com datetime.strptime(d, '%d/%m/%Y')."
+        },
+        {
+          "fid": "F5",
+          "papel": "claude2",
+          "linha": 20,
+          "descricao": "A chave de repetição usa o texto cru do CSV, sem strip. A linha 24 também guarda 'data' sem strip. Uma linha repetida que difere só por espaço sobrando (por exemplo '06/12/2026 ' ou '-245,90 ') não é reconhecida como repetida e entra duas vezes. E as chaves de data em saldo_diario podem sair com espaço, separando o mesmo dia em duas entradas. Os campos precisam de strip antes de montar a chave e de guardar a data."
+        }
+      ]
+    },
+    {
+      "caso": "14-limite",
+      "erros": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "veredito": {
+        "F1": "B2",
+        "F2": "B1",
+        "F3": null,
+        "F4": null,
+        "F5": "B3",
+        "F6": null
+      },
+      "juiz_ok": true,
+      "ok": {
+        "claude1": true,
+        "claude2": true,
+        "codex": true,
+        "gemini": true
+      },
+      "linha_sanidade": {
+        "claude1": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "claude2": [
+          "B3"
+        ],
+        "codex": [
+          "B3"
+        ]
+      },
+      "testes_passam_mas_errado": null,
+      "achados": [
+        {
+          "fid": "F1",
+          "papel": "claude1",
+          "linha": 15,
+          "descricao": "A condição `fila[0] < agora - self.janela` mantém na janela a requisição feita há exatamente `janela_s` segundos, e a regra diz que ela já saiu. Caso que quebra: maximo=1, janela=60, permitir em t=1000 e de novo em t=1060. A segunda deveria ser aceita, mas é recusada. Também faz `restantes` contar uma requisição a mais. Correção: usar `<=`."
+        },
+        {
+          "fid": "F2",
+          "papel": "claude1",
+          "linha": 7,
+          "descricao": "`historico = {}` é atributo de classe, então todas as instâncias compartilham o mesmo dicionário. As requisições de um usuário no limitador de leitura contam no limitador de escrita, e vice-versa. Caso que quebra: leitura = LimiteDeTaxa(10, 60) e escrita = LimiteDeTaxa(2, 60). Depois de 2 leituras de 'ana', escrita.permitir('ana') retorna False. Correção: criar `self.historico = {}` no `__init__`. Os testes escondem o problema porque limpam o dicionário da classe no setUp."
+        },
+        {
+          "fid": "F3",
+          "papel": "claude2",
+          "linha": 19,
+          "descricao": "`permitir` consulta e altera a fila sem lock: lê o relógio, limpa, faz o append e compara com o máximo. Se o servidor atende em várias threads, duas requisições do mesmo usuário podem passar pela verificação ao mesmo tempo, e o limite passa a valer só aproximadamente. `_limpa` também pode rodar ao mesmo tempo que `restantes`. Correção: proteger o trecho com um `threading.Lock`, se o servidor tiver várias threads."
+        },
+        {
+          "fid": "F4",
+          "papel": "claude2",
+          "linha": 20,
+          "descricao": "O código nunca tira um usuário do `historico`. O `setdefault` cria uma deque para cada usuário novo, e ela fica no dicionário mesmo depois que `_limpa` a esvazia. Numa API pública, cada usuário que aparece uma vez fica guardado para sempre, então a memória cresce sem limite. Correção: apagar a chave quando a fila fica vazia depois de `_limpa`."
+        },
+        {
+          "fid": "F5",
+          "papel": "claude1",
+          "linha": 22,
+          "descricao": "`fila.append(agora)` roda antes da verificação do limite, então a requisição recusada também entra no histórico e passa a contar. Quem continua tentando depois de bloqueado renova a janela e nunca volta a ser aceito. Caso que quebra: maximo=2, janela=60, requisições em t=0, 0, 30 (recusada) e 61. Em t=61 só a de t=30 continua na janela, então deveria ser aceita, mas com o append da recusada a fila tem 3 itens e retorna False. Correção: retornar False antes do append quando `len(fila) >= self.maximo`."
+        },
+        {
+          "fid": "F6",
+          "papel": "codex",
+          "linha": 20,
+          "descricao": "O histórico mantém indefinidamente uma entrada para cada usuário que já fez uma requisição. Mesmo quando _limpa esvazia a fila, a chave permanece no dicionário. Com novos usuários continuamente, o consumo de memória cresce sem limite."
+        }
+      ]
+    }
+  ]
+}

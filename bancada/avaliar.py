@@ -118,3 +118,14 @@ def placar(casos):
                 sobre["ninguem"] += 1
             sobre["detalhe"].append({"caso": c["caso"], "erro": b, "acharam": quem})
     return tot, sobre
+
+
+def placar_extras(extras):
+    """Mesmos arranjos, contados sobre os defeitos reais fora do gabarito (resultados/extras.json)."""
+    tot = {}
+    for k, (_, papeis) in ARRANJOS.items():
+        tot[k] = {"achados": sum(1 for x in extras if set(x["acharam"]) & set(papeis)), "possiveis": len(extras)}
+    por = {p: sum(1 for x in extras if p in x["acharam"]) for p in ("claude1",) + REVISORES}
+    so = {p: sum(1 for x in extras if x["acharam"] == [p]) for p in ("claude1",) + REVISORES}
+    tot["_por_papel"], tot["_so_ele"] = por, so
+    return tot

@@ -1,0 +1,26 @@
+   · 14-limite:claude1: claude (claude-opus-5-5) 9.5s, 1432 car.
+   · 12-agenda:claude1: claude (claude-opus-5-5) 10.9s, 877 car.
+   · 13-extrato:claude1: claude (claude-opus-5-5) 10.9s, 979 car.
+   · 11-carrinho:claude1: claude (claude-opus-5-5) 12.6s, 1524 car.
+   · 11-carrinho:codex: codex (gpt-6.3-astra) 5.4s, 29 car.
+   · 12-agenda:codex: codex (gpt-6.3-astra) 7.4s, 431 car.
+   · 11-carrinho:claude2: claude (claude-opus-5-5) 11.0s, 44 car.
+   · 12-agenda:claude2: claude (claude-opus-5-5) 14.7s, 508 car.
+   · 13-extrato:codex: codex (gpt-6.3-astra) 5.8s, 29 car.
+   · 13-extrato:claude2: claude (claude-opus-5-5) 18.3s, 789 car.
+   · 14-limite:codex: codex (gpt-6.3-astra) 9.5s, 623 car.
+   · 14-limite:claude2: claude (claude-opus-5-5) 20.3s, 1528 car.
+   · 13-extrato:gemini: gemini (gemini-4-neon-high) 49.6s, 33 car.
+   · 11-carrinho:gemini: gemini (gemini-4-neon-high) 83.2s, 33 car.
+   · 12-agenda:gemini: gemini (gemini-4-neon-high) 90.5s, 704 car.
+   · 14-limite:gemini: gemini (gemini-4-neon-high) 115.7s, 33 car.
+   · 13-extrato:juiz: claude (claude-opus-5-5) 5.2s, 60 car.
+   · 11-carrinho:juiz: claude (claude-opus-5-5) 5.5s, 60 car.
+   · 12-agenda:juiz: claude (claude-opus-5-5) 5.5s, 84 car.
+   · 14-limite:juiz: claude (claude-opus-5-5) 6.2s, 72 car.
+(a) Claude sozinho, 1 passada           13/13  fora do gabarito: 1
+(b) Claude + sessão nova do Claude      13/13  fora do gabarito: 6
+(c) Claude + Codex                      13/13  fora do gabarito: 4
+(d) Claude + Gemini                     13/13  fora do gabarito: 2
+(e) Claude + Codex + Gemini             13/13  fora do gabarito: 5
+só ele achou (entre o que a 1ª passada perdeu): {'claude2': 0, 'codex': 0, 'gemini': 0} | ninguém: 0

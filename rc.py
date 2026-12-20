@@ -114,6 +114,9 @@ def chamar(modelo, prompt, rotulo="", timeout=None, roda=None):
         if not estourou:
             texto = pathlib.Path(saida).read_text() if os.path.exists(saida) else ""
     elif modelo == "gemini":
+        # Sem tela, o agy nega em silêncio qualquer comando de terminal e volta vazio (BLOQUEADO).
+        # Tudo o que ele precisa vai no texto do pedido; pedimos resposta só em texto.
+        prompt = prompt + "\n\n(Responda só com texto. Não rode comandos nem abra arquivos: tudo está neste pedido.)"
         cmd = ["agy", "-p", prompt, "--model", GEMINI_MODELO, "--output-format", "json", "--add-dir", pasta]
         rc, out, err, estourou = roda(cmd, None, pasta, timeout)
         exato = GEMINI_MODELO
@@ -284,7 +287,7 @@ def idaevolta(tarefa, contexto="", teto=None, p=None, chama=chamar):
         if not ra["ok"]:
             return t, {"convergiu": False, "rodadas": rodada, "motivo": "A falhou"}
         atual = ra["texto"]
-    t.nota(f"SEM CONSENSO depois de {teto} rodadas: parei aqui para não gastar cota. "
+    t.nota(f"SEM CONSENSO depois de {teto} rodada{'s' if teto > 1 else ''}: parei aqui para não gastar cota. "
            "Decida você entre a resposta atual e a última crítica (ou rode de novo com --teto maior).")
     return t, {"convergiu": False, "rodadas": teto, "motivo": "teto", "final": atual}
 

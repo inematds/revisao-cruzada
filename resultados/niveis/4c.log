@@ -1,0 +1,9 @@
+   · laco:plano: claude (claude-opus-5-5) 16.3s, 2343 car.
+   · laco:ataque1: codex (gpt-6.3-astra) 24.6s, 656 car.
+   · laco:replano1: claude (claude-opus-5-5) 20.1s, 3307 car.
+   · laco:ataque2: codex (gpt-6.3-astra) 10.7s, 784 car.
+   · laco:replano2: claude (claude-opus-5-5) 24.9s, 4521 car.
+   · laco:ataque3: codex (gpt-6.3-astra) 9.8s, 756 car.
+   · laco:executa: claude (claude-opus-5-5) 49.5s, 4556 car.
+   · laco:auditor: gemini (gemini-4-neon-high) 8.6s, 0 car. FALHOU: BLOQUEADO: o agy negou [{'action': 'command', 'display_name': 'Bash'}]
+gravado: resultados/niveis/4b-laco-completo/laco.md

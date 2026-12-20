@@ -18,3 +18,13 @@
 {"quando": "2026-12-20T16:25:34", "rotulo": "idaevolta:B1", "modelo": "gemini", "modelo_exato": "gemini-4-neon-high", "ok": true, "segundos": 75.3, "tam_prompt": 1749, "tam_resposta": 1033, "erro": null}
 {"quando": "2026-12-20T16:25:45", "rotulo": "laco:replano2", "modelo": "claude", "modelo_exato": "claude-opus-5-5", "ok": true, "segundos": 22.8, "tam_prompt": 3708, "tam_resposta": 3208, "erro": null}
 {"quando": "2026-12-20T16:25:56", "rotulo": "laco:ataque3", "modelo": "codex", "modelo_exato": "gpt-6.3-astra", "ok": true, "segundos": 11.1, "tam_prompt": 3627, "tam_resposta": 695, "erro": null}
+{"quando": "2026-12-20T16:27:28", "rotulo": "laco:plano", "modelo": "claude", "modelo_exato": "claude-opus-5-5", "ok": true, "segundos": 16.3, "tam_prompt": 799, "tam_resposta": 2343, "erro": null}
+{"quando": "2026-12-20T16:27:53", "rotulo": "laco:ataque1", "modelo": "codex", "modelo_exato": "gpt-6.3-astra", "ok": true, "segundos": 24.6, "tam_prompt": 2762, "tam_resposta": 656, "erro": null}
+{"quando": "2026-12-20T16:28:13", "rotulo": "laco:replano1", "modelo": "claude", "modelo_exato": "claude-opus-5-5", "ok": true, "segundos": 20.1, "tam_prompt": 3317, "tam_resposta": 3307, "erro": null}
+{"quando": "2026-12-20T16:28:24", "rotulo": "laco:ataque2", "modelo": "codex", "modelo_exato": "gpt-6.3-astra", "ok": true, "segundos": 10.7, "tam_prompt": 3726, "tam_resposta": 784, "erro": null}
+{"quando": "2026-12-20T16:28:49", "rotulo": "laco:replano2", "modelo": "claude", "modelo_exato": "claude-opus-5-5", "ok": true, "segundos": 24.9, "tam_prompt": 4409, "tam_resposta": 4521, "erro": null}
+{"quando": "2026-12-20T16:28:58", "rotulo": "laco:ataque3", "modelo": "codex", "modelo_exato": "gpt-6.3-astra", "ok": true, "segundos": 9.8, "tam_prompt": 4940, "tam_resposta": 756, "erro": null}
+{"quando": "2026-12-20T16:29:48", "rotulo": "laco:executa", "modelo": "claude", "modelo_exato": "claude-opus-5-5", "ok": true, "segundos": 49.5, "tam_prompt": 5412, "tam_resposta": 4556, "erro": null}
+{"quando": "2026-12-20T16:29:57", "rotulo": "laco:auditor", "modelo": "gemini", "modelo_exato": "gemini-4-neon-high", "ok": false, "segundos": 8.6, "tam_prompt": 8214, "tam_resposta": 0, "erro": "BLOQUEADO: o agy negou [{'action': 'command', 'display_name': 'Bash'}]"}
+{"quando": "2026-12-20T16:31:41", "rotulo": "laco:plano", "modelo": "claude", "modelo_exato": "claude-opus-5-5", "ok": true, "segundos": 15.5, "tam_prompt": 799, "tam_resposta": 2356, "erro": null}
+{"quando": "2026-12-20T16:31:51", "rotulo": "laco:ataque1", "modelo": "codex", "modelo_exato": "gpt-6.3-astra", "ok": true, "segundos": 10.0, "tam_prompt": 2775, "tam_resposta": 705, "erro": null}

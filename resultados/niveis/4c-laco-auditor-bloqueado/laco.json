@@ -1,0 +1,68 @@
+{
+  "chamadas": [
+    {
+      "rotulo": "laco:plano",
+      "modelo": "claude",
+      "modelo_exato": "claude-opus-5-5",
+      "ok": true,
+      "segundos": 16.3,
+      "erro": null
+    },
+    {
+      "rotulo": "laco:ataque1",
+      "modelo": "codex",
+      "modelo_exato": "gpt-6.3-astra",
+      "ok": true,
+      "segundos": 24.6,
+      "erro": null
+    },
+    {
+      "rotulo": "laco:replano1",
+      "modelo": "claude",
+      "modelo_exato": "claude-opus-5-5",
+      "ok": true,
+      "segundos": 20.1,
+      "erro": null
+    },
+    {
+      "rotulo": "laco:ataque2",
+      "modelo": "codex",
+      "modelo_exato": "gpt-6.3-astra",
+      "ok": true,
+      "segundos": 10.7,
+      "erro": null
+    },
+    {
+      "rotulo": "laco:replano2",
+      "modelo": "claude",
+      "modelo_exato": "claude-opus-5-5",
+      "ok": true,
+      "segundos": 24.9,
+      "erro": null
+    },
+    {
+      "rotulo": "laco:ataque3",
+      "modelo": "codex",
+      "modelo_exato": "gpt-6.3-astra",
+      "ok": true,
+      "segundos": 9.8,
+      "erro": null
+    },
+    {
+      "rotulo": "laco:executa",
+      "modelo": "claude",
+      "modelo_exato": "claude-opus-5-5",
+      "ok": true,
+      "segundos": 49.5,
+      "erro": null
+    },
+    {
+      "rotulo": "laco:auditor",
+      "modelo": "gemini",
+      "modelo_exato": "gemini-4-neon-high",
+      "ok": false,
+      "segundos": 8.6,
+      "erro": "BLOQUEADO: o agy negou [{'action': 'command', 'display_name': 'Bash'}]"
+    }
+  ]
+}
