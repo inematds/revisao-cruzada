@@ -1,0 +1,13 @@
+{
+  "caso": "11-carrinho",
+  "erros": [
+    {"id": "B1", "linha": 33, "descricao": "a linha não é arredondada em centavos antes de somar (só o subtotal é arredondado no fim): dois itens de 19,99 com 15% × 3 dão 101,95 em vez de 101,94.",
+     "repro": "D = m.Decimal\nc = m.Carrinho('1', [m.Item('a', D('19.99'), 3, 15), m.Item('b', D('19.99'), 3, 15)])\nassert m.fechar(c) == D('101.94'), m.fechar(c)"},
+    {"id": "B2", "linha": 42, "descricao": "o cupom percentual é calculado sobre o subtotal inteiro, incluindo itens em promoção; deveria valer só sobre os itens sem promoção.",
+     "repro": "D = m.Decimal\nc = m.Carrinho('1', [m.Item('a', D('100.00'), 1, 50), m.Item('b', D('100.00'), 1)])\nassert m.fechar(c, m.Cupom('X', 'pct', D('10'))) == D('140.00'), m.fechar(c, m.Cupom('X', 'pct', D('10')))"},
+    {"id": "B3", "linha": 62, "descricao": "cupom fixo maior que o subtotal deixa o total negativo; não há piso em zero.",
+     "repro": "D = m.Decimal\nc = m.Carrinho('1', [m.Item('a', D('10.00'), 1)])\nassert m.fechar(c, m.Cupom('X', 'fixo', D('50'))) >= 0"},
+    {"id": "B4", "linha": 54, "descricao": "o limite por CPF ignora compras_anteriores (o parâmetro nem é usado): quem já comprou 2 consoles compra mais 2.",
+     "repro": "D = m.Decimal\nc = m.Carrinho('1', [m.Item('console-x', D('3000'), 2)])\ntry:\n    m.fechar(c, compras_anteriores={'console-x': 2})\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError('passou do limite somando as anteriores')"}
+  ]
+}

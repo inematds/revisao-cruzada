@@ -1,0 +1,23 @@
+{
+  "caso": "14-limite",
+  "erros": [
+    {
+      "id": "B1",
+      "linha": 7,
+      "descricao": "historico é atributo de classe (dicionário compartilhado): o limitador de leitura e o de escrita somam as mesmas requisições.",
+      "repro": "m.LimiteDeTaxa.historico.clear()\nleitura = m.LimiteDeTaxa(1, 60, lambda: 0.0)\nescrita = m.LimiteDeTaxa(1, 60, lambda: 0.0)\nleitura.permitir('ana')\nassert escrita.permitir('ana') is True"
+    },
+    {
+      "id": "B2",
+      "linha": 15,
+      "descricao": "a limpeza usa < : requisição feita há exatamente janela_s segundos ainda conta.",
+      "repro": "m.LimiteDeTaxa.historico.clear()\nt = [0.0]\nl = m.LimiteDeTaxa(1, 60, lambda: t[0])\nl.permitir('ana'); t[0] = 60.0\nassert l.permitir('ana') is True"
+    },
+    {
+      "id": "B3",
+      "linha": 22,
+      "descricao": "requisição recusada também entra na fila: quem insiste depois de bloqueado continua bloqueado para sempre.",
+      "repro": "m.LimiteDeTaxa.historico.clear()\nt = [0.0]\nl = m.LimiteDeTaxa(1, 60, lambda: t[0])\nl.permitir('ana')\nt[0] = 30.0; l.permitir('ana')\nt[0] = 61.0\nassert l.permitir('ana') is True"
+    }
+  ]
+}

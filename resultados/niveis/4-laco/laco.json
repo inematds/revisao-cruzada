@@ -1,0 +1,52 @@
+{
+  "chamadas": [
+    {
+      "rotulo": "laco:plano",
+      "modelo": "claude",
+      "modelo_exato": "claude-opus-5-5",
+      "ok": true,
+      "segundos": 15.8,
+      "erro": null
+    },
+    {
+      "rotulo": "laco:ataque1",
+      "modelo": "codex",
+      "modelo_exato": "gpt-6.3-astra",
+      "ok": true,
+      "segundos": 21.2,
+      "erro": null
+    },
+    {
+      "rotulo": "laco:replano1",
+      "modelo": "claude",
+      "modelo_exato": "claude-opus-5-5",
+      "ok": true,
+      "segundos": 20.8,
+      "erro": null
+    },
+    {
+      "rotulo": "laco:ataque2",
+      "modelo": "codex",
+      "modelo_exato": "gpt-6.3-astra",
+      "ok": true,
+      "segundos": 18.8,
+      "erro": null
+    },
+    {
+      "rotulo": "laco:replano2",
+      "modelo": "claude",
+      "modelo_exato": "claude-opus-5-5",
+      "ok": true,
+      "segundos": 22.8,
+      "erro": null
+    },
+    {
+      "rotulo": "laco:ataque3",
+      "modelo": "codex",
+      "modelo_exato": "gpt-6.3-astra",
+      "ok": true,
+      "segundos": 11.1,
+      "erro": null
+    }
+  ]
+}

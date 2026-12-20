@@ -76,13 +76,22 @@ def _lista(r, chave):
     return [a for a in v if isinstance(a, dict)]
 
 
-def main(casos=None, paralelo=3, so_avaliar=False):
+def configura(rodada=1):
+    """Rodada 1 = bancada/casos -> resultados/; rodada 2 (mais difícil) = bancada/casos2 -> resultados/rodada2/."""
+    global CASOS, RES, CRU
+    CASOS = AQUI / ("casos" if int(rodada) == 1 else f"casos{rodada}")
+    RES = RAIZ / "resultados" if int(rodada) == 1 else RAIZ / "resultados" / f"rodada{rodada}"
+    CRU = RES / "cru"
+
+
+def main(casos=None, paralelo=3, so_avaliar=False, rodada=1):
+    configura(rodada)
     casos = casos or sorted(p.name for p in CASOS.iterdir() if p.is_dir())
     dados = {c: carrega(c) for c in casos}
     rc_log = RES / "execucoes-bancada.jsonl"
     RES.mkdir(exist_ok=True)
     import os
-    os.environ.setdefault("RC_LOG", str(rc_log))
+    os.environ["RC_LOG"] = str(rc_log)
     t0 = datetime.datetime.now()
     resp = {c: {} for c in casos}
     if not so_avaliar:

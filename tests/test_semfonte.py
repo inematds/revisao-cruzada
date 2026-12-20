@@ -10,12 +10,12 @@ _P = [("Ch", "ase"), ("Coun", "cil"), ("/coun", "cil"), ("coun", "cil"), ("Serp"
       ("grill ", "me"), ("3JS ", "world")]
 PROIBIDOS = ["".join(p) for p in _P]
 PULAR_DIR = {".git", "__pycache__"}
-TEXTO = {".py", ".md", ".json", ".jsonl", ".txt", ".html", ".css", ".js", ".yml", ".yaml", ".toml", ".cfg", ""}
+BINARIO = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".woff", ".woff2", ".ttf", ".otf", ".mp4", ".pyc", ".zip"}
 
 
 def arquivos():
     for p in RAIZ.rglob("*"):
-        if p.is_file() and not (set(p.relative_to(RAIZ).parts) & PULAR_DIR) and p.suffix.lower() in TEXTO:
+        if p.is_file() and not (set(p.relative_to(RAIZ).parts) & PULAR_DIR) and p.suffix.lower() not in BINARIO:
             yield p
 
 

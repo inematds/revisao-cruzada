@@ -1,0 +1,4 @@
+   · perguntar:A: claude (claude-opus-5-5) 20.8s, 1610 car.
+   · perguntar:B: claude (claude-opus-5-5) 22.4s, 1572 car.
+   · perguntar:compara: claude (claude-opus-5-5) 27.3s, 2120 car.
+gravado: resultados/niveis/5-so-um-claude/perguntar.md

@@ -1,0 +1,46 @@
+   · 01-paginacao:claude1: claude (claude-opus-5-5) 11.0s, 985 car.
+   · 03-datas:claude1: claude (claude-opus-5-5) 13.2s, 1149 car.
+   · 02-frete:claude1: claude (claude-opus-5-5) 13.5s, 1190 car.
+   · 04-cache:claude1: claude (claude-opus-5-5) 9.8s, 818 car.
+   · 05-fila:claude1: claude (claude-opus-5-5) 8.0s, 1136 car.
+   · 06-permissoes:claude1: claude (claude-opus-5-5) 10.4s, 1175 car.
+   · 08-player:claude1: claude (claude-opus-5-5) 8.7s, 976 car.
+   · 07-normaliza:claude1: claude (claude-opus-5-5) 12.9s, 1123 car.
+   · 01-paginacao:codex: codex (gpt-6.3-astra) 5.9s, 176 car.
+   · 01-paginacao:claude2: claude (claude-opus-5-5) 14.1s, 441 car.
+   · 02-frete:codex: codex (gpt-6.3-astra) 9.3s, 352 car.
+   · 02-frete:claude2: claude (claude-opus-5-5) 21.6s, 585 car.
+   · 03-datas:codex: codex (gpt-6.3-astra) 8.0s, 386 car.
+   · 03-datas:claude2: claude (claude-opus-5-5) 20.0s, 1505 car.
+   · 04-cache:claude2: claude (claude-opus-5-5) 13.2s, 705 car.
+   · 04-cache:codex: codex (gpt-6.3-astra) 9.2s, 636 car.
+   · 01-paginacao:gemini: gemini (gemini-4-neon-high) 61.3s, 454 car.
+   · 05-fila:claude2: claude (claude-opus-5-5) 10.3s, 490 car.
+   · 05-fila:codex: codex (gpt-6.3-astra) 6.3s, 29 car.
+   · 05-fila:gemini: gemini (gemini-4-neon-high) 41.7s, 33 car.
+   · 06-permissoes:claude2: claude (claude-opus-5-5) 12.3s, 551 car.
+   · 06-permissoes:codex: codex (gpt-6.3-astra) 5.2s, 29 car.
+   · 02-frete:gemini: gemini (gemini-4-neon-high) 144.7s, 33 car.
+   · 04-cache:gemini: gemini (gemini-4-neon-high) 105.9s, 1130 car.
+   · 06-permissoes:gemini: gemini (gemini-4-neon-high) 34.1s, 33 car.
+   · 07-normaliza:codex: codex (gpt-6.3-astra) 12.1s, 603 car.
+   · 07-normaliza:claude2: claude (claude-opus-5-5) 17.1s, 588 car.
+   · 08-player:codex: codex (gpt-6.3-astra) 6.7s, 207 car.
+   · 08-player:claude2: claude (claude-opus-5-5) 11.1s, 44 car.
+   · 03-datas:gemini: gemini (gemini-4-neon-high) 162.8s, 33 car.
+   · 08-player:gemini: gemini (gemini-4-neon-high) 30.9s, 33 car.
+   · 07-normaliza:gemini: gemini (gemini-4-neon-high) 221.5s, 33 car.
+   · 03-datas:juiz: claude (claude-opus-5-5) 5.4s, 84 car.
+   · 01-paginacao:juiz: claude (claude-opus-5-5) 5.5s, 84 car.
+   · 02-frete:juiz: claude (claude-opus-5-5) 5.5s, 72 car.
+   · 04-cache:juiz: claude (claude-opus-5-5) 5.2s, 121 car.
+   · 05-fila:juiz: claude (claude-opus-5-5) 5.3s, 72 car.
+   · 06-permissoes:juiz: claude (claude-opus-5-5) 5.4s, 60 car.
+   · 08-player:juiz: claude (claude-opus-5-5) 8.2s, 48 car.
+   · 07-normaliza:juiz: claude (claude-opus-5-5) 10.4s, 72 car.
+(a) Claude sozinho, 1 passada           31/31  fora do gabarito: 1
+(b) Claude + sessão nova do Claude      31/31  fora do gabarito: 10
+(c) Claude + Codex                      31/31  fora do gabarito: 7
+(d) Claude + Gemini                     31/31  fora do gabarito: 5
+(e) Claude + Codex + Gemini             31/31  fora do gabarito: 11
+só ele achou (entre o que a 1ª passada perdeu): {'claude2': 0, 'codex': 0, 'gemini': 0} | ninguém: 0

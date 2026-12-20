@@ -5,7 +5,9 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "bancada"))
 import avaliar  # noqa: E402
 
-CASOS = sorted(p for p in (RAIZ / "bancada" / "casos").iterdir() if p.is_dir())
+CASOS1 = sorted(p for p in (RAIZ / "bancada" / "casos").iterdir() if p.is_dir())
+CASOS2 = sorted(p for p in (RAIZ / "bancada" / "casos2").iterdir() if p.is_dir())
+CASOS = CASOS1 + CASOS2
 
 
 def caso(veredito, ok=None, erros=("B1", "B2", "B3")):
@@ -60,9 +62,9 @@ class TestBancada(unittest.TestCase):
     """Cada erro plantado é real: os testes visíveis passam e a reprodução de cada erro falha."""
 
     def test_total_de_erros(self):
-        n = sum(len(json.loads((c / "gabarito.json").read_text())["erros"]) for c in CASOS)
+        n = sum(len(json.loads((c / "gabarito.json").read_text())["erros"]) for c in CASOS1)
         self.assertTrue(25 <= n <= 32, n)
-        self.assertTrue(6 <= len(CASOS) <= 8)
+        self.assertTrue(6 <= len(CASOS1) <= 8)
 
     def test_testes_visiveis_passam(self):
         for c in CASOS:
@@ -88,7 +90,7 @@ class TestBancada(unittest.TestCase):
             self.assertIsNone(re.search(r"\b(bug|fixme|todo|xxx|plantad\w*)\b", texto), c.name)
 
     def test_caso_testes_passam_mas_errado(self):
-        marcados = [c for c in CASOS if json.loads((c / "gabarito.json").read_text()).get("testes_passam_mas_errado")]
+        marcados = [c for c in CASOS1 if json.loads((c / "gabarito.json").read_text()).get("testes_passam_mas_errado")]
         self.assertEqual(len(marcados), 1)
 
 

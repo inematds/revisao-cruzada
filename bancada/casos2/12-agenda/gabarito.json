@@ -1,0 +1,11 @@
+{
+  "caso": "12-agenda",
+  "erros": [
+    {"id": "B1", "linha": 16, "descricao": "conflita usa <= e >=: consulta que começa no minuto exato em que a outra termina é tratada como conflito (encostar não é sobrepor).",
+     "repro": "dt = m.datetime\na = m.Agenda(); agora = dt(2026, 12, 21, 7)\na.reservar(dt(2026, 12, 21, 10, 0), 'ana', agora)\na.reservar(dt(2026, 12, 21, 10, 30), 'bia', agora)"},
+    {"id": "B2", "linha": 23, "descricao": "o almoço só é checado pela hora de início: consulta das 11h45 às 12h15 invade o almoço e é aceita (também aparece em livres).",
+     "repro": "dt = m.datetime\ntry:\n    m.Agenda().reservar(dt(2026, 12, 21, 11, 45), 'ana', dt(2026, 12, 21, 7))\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError('aceitou 11h45 que invade o almoco')"},
+    {"id": "B3", "linha": 38, "descricao": "cancelar ignora o paciente: qualquer um cancela a consulta de outro pelo horário.",
+     "repro": "dt = m.datetime\na = m.Agenda()\na.reservar(dt(2026, 12, 21, 10, 0), 'ana', dt(2026, 12, 21, 7))\nassert a.cancelar(dt(2026, 12, 21, 10, 0), 'bia') is False and len(a.reservas) == 1"}
+  ]
+}

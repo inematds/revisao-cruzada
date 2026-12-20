@@ -1,0 +1,11 @@
+{
+  "caso": "13-extrato",
+  "erros": [
+    {"id": "B1", "linha": 9, "descricao": "débito entre parênteses '(50,00)' vira positivo: o sinal só é lido quando começa com '-', e o strip tira os parênteses.",
+     "repro": "assert m.ler_valor('(50,00)') == m.Decimal('-50.00'), m.ler_valor('(50,00)')"},
+    {"id": "B2", "linha": 20, "descricao": "a chave de linha repetida ignora a descrição: dois lançamentos diferentes com mesmo valor no mesmo dia (dois cafés de 8,00) viram um só.",
+     "repro": "csv_ = 'data;descricao;valor\\n05/12/2026;Café;-8,00\\n05/12/2026;Pão;-8,00\\n'\nassert len(m.importar(csv_)) == 2"},
+    {"id": "B3", "linha": 32, "descricao": "ordena pela data como texto dd/mm/aaaa: 01/12 vem antes de 30/11, então o saldo de extrato com mais de um mês sai na ordem errada.",
+     "repro": "D = m.Decimal\nls = [{'data': '30/11/2026', 'descricao': 'a', 'valor': D('100')}, {'data': '01/12/2026', 'descricao': 'b', 'valor': D('-30')}]\nassert m.saldo_diario(ls)['30/11/2026'] == D('100'), m.saldo_diario(ls)"}
+  ]
+}

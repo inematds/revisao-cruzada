@@ -68,8 +68,11 @@ def parse_codex_modelo(stderr):
 
 def _roda(cmd, entrada, cwd, timeout):
     """Roda numa sessão de processo própria; no estouro mata o grupo inteiro (sem órfãos)."""
-    p = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.PIPE if entrada is not None else subprocess.DEVNULL,
-                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    try:
+        p = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.PIPE if entrada is not None else subprocess.DEVNULL,
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    except OSError as e:  # CLI ausente ou pedido longo demais para a linha de comando
+        return 127, "", f"nao consegui rodar {cmd[0]}: {e}", False
     try:
         out, err = p.communicate(entrada, timeout=timeout)
         return p.returncode, out, err, False
@@ -125,8 +128,8 @@ def chamar(modelo, prompt, rotulo="", timeout=None, roda=None):
     elif not erro and not texto.strip():
         erro = "resposta vazia"
     seg = round(time.time() - t0, 1)
-    r = {"modelo": modelo, "modelo_exato": exato, "ok": erro is None, "texto": texto if erro is None else texto,
-         "segundos": seg, "erro": erro, "rotulo": rotulo}
+    r = {"modelo": modelo, "modelo_exato": exato, "ok": erro is None, "texto": texto,
+         "segundos": seg, "erro": erro, "rotulo": rotulo, "bruto": (out or "")[-2000:]}
     registra(r, prompt)
     print(f"   · {rotulo or modelo}: {modelo} ({exato or '?'}) {seg}s, {len(texto)} car." +
           (f" FALHOU: {erro}" if erro else ""), file=sys.stderr, flush=True)
@@ -304,7 +307,7 @@ def repassar(parte, contexto="", para=None, conferir=False, p=None, chama=chamar
 
 
 # ------------------------------------------------------------------ nível 4: laço
-def laco(tarefa, contexto="", teto=None, p=None, saida=None, chama=chamar):
+def laco(tarefa, contexto="", teto=None, p=None, saida=None, seguir_sem_acordo=False, chama=chamar):
     """A planeja -> B ataca o plano até acordo (teto) -> A executa -> C, de contexto limpo, compara com o plano."""
     p = p or papeis()
     teto = TETO if teto is None else int(teto)
@@ -327,7 +330,11 @@ def laco(tarefa, contexto="", teto=None, p=None, saida=None, chama=chamar):
             acordo = True
             break
         if rodada == teto:
-            t.nota(f"Plano sem consenso depois de {teto} rodadas: sigo com o último plano e marco o risco.")
+            if not seguir_sem_acordo:
+                t.nota(f"Plano SEM CONSENSO depois de {teto} rodadas: parei antes de executar. Decida você "
+                       "(ou rode de novo com --seguir-sem-acordo para executar o último plano mesmo assim).")
+                return t, {"etapa": "sem_acordo", "ok": False, "acordo_plano": False, "plano": plano}
+            t.nota(f"Plano sem consenso depois de {teto} rodadas: sigo com o último plano (--seguir-sem-acordo).")
             break
         pa = chama(p["A"], f"TAREFA:\n{tarefa}\n\nSEU PLANO:\n{plano}\n\nCRÍTICA:\n{rb['texto']}\n\n"
                    "Reescreva o PLANO numerado completo, aceitando o que estiver certo.", f"laco:replano{rodada}")
@@ -399,11 +406,14 @@ def main(argv=None):
     comum(s3)
     s3.add_argument("--para", choices=MODELOS)
     s3.add_argument("--conferir", action="store_true", help="A confere o resultado antes de usar")
-    comum(sub.add_parser("laco", help="nível 4: plano × crítica, execução, auditor de contexto limpo"), True)
+    s4 = sub.add_parser("laco", help="nível 4: plano × crítica, execução, auditor de contexto limpo")
+    comum(s4, True)
+    s4.add_argument("--seguir-sem-acordo", action="store_true", help="no teto sem acordo, executa o último plano mesmo assim")
     sm = sub.add_parser("medir", help="roda a bancada de erros plantados")
     sm.add_argument("--casos", help="lista separada por vírgula (padrão: todos)")
     sm.add_argument("--paralelo", type=int, default=3)
     sm.add_argument("--so-avaliar", action="store_true", help="não chama revisores; só julga o que já está em cru/")
+    sm.add_argument("--rodada", type=int, default=1, help="1 = bancada/casos; 2 = bancada/casos2 (mais difícil)")
     smo = sub.add_parser("modelos", help="diz quais CLIs estão instaladas e logadas")
     smo.add_argument("--sem-ping", action="store_true", help="só versão, sem o pedido curto de teste")
     a = ap.parse_args(argv)
@@ -418,7 +428,7 @@ def main(argv=None):
         sys.path.insert(0, str(RAIZ / "bancada"))
         import medir as bancada_medir
         return bancada_medir.main(casos=a.casos.split(",") if a.casos else None, paralelo=a.paralelo,
-                                  so_avaliar=a.so_avaliar)
+                                  so_avaliar=a.so_avaliar, rodada=a.rodada)
     p = papeis(a.so_um, a.a, a.b, a.c)
     ctx = _le_arquivos(a.arquivo)
     if a.cmd == "perguntar":
@@ -428,7 +438,7 @@ def main(argv=None):
     elif a.cmd == "repassar":
         t, _ = repassar(a.tarefa, ctx, a.para, a.conferir, p)
     else:
-        t, res = laco(a.tarefa, ctx, a.teto, p, saida=a.saida)
+        t, res = laco(a.tarefa, ctx, a.teto, p, saida=a.saida, seguir_sem_acordo=a.seguir_sem_acordo)
     t.grava(a.saida, a.cmd)
     return 0
 

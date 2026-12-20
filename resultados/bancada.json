@@ -1,0 +1,723 @@
+{
+  "quando": "2026-12-20 16:18",
+  "casos": [
+    "01-paginacao",
+    "02-frete",
+    "03-datas",
+    "04-cache",
+    "05-fila",
+    "06-permissoes",
+    "07-normaliza",
+    "08-player"
+  ],
+  "placar": {
+    "a": {
+      "achados": 31,
+      "possiveis": 31,
+      "fora": 1,
+      "casos": 8
+    },
+    "b": {
+      "achados": 31,
+      "possiveis": 31,
+      "fora": 10,
+      "casos": 8
+    },
+    "c": {
+      "achados": 31,
+      "possiveis": 31,
+      "fora": 7,
+      "casos": 8
+    },
+    "d": {
+      "achados": 31,
+      "possiveis": 31,
+      "fora": 5,
+      "casos": 8
+    },
+    "e": {
+      "achados": 31,
+      "possiveis": 31,
+      "fora": 11,
+      "casos": 8
+    }
+  },
+  "sobreposicao": {
+    "perdidos_pela_1a": 0,
+    "por_revisor": {
+      "claude2": 0,
+      "codex": 0,
+      "gemini": 0
+    },
+    "so_ele": {
+      "claude2": 0,
+      "codex": 0,
+      "gemini": 0
+    },
+    "ninguem": 0,
+    "detalhe": []
+  },
+  "testes_passam_mas_errado": [
+    {
+      "caso": "02-frete",
+      "erro": "B1",
+      "acharam": [
+        "claude1"
+      ]
+    }
+  ],
+  "falhas": [],
+  "modelos": {
+    "claude": [
+      "claude-opus-5-5"
+    ],
+    "codex": [
+      "gpt-6.3-astra"
+    ],
+    "gemini": [
+      "gemini-4-neon-high"
+    ],
+    "juiz": [
+      "claude-opus-5-5"
+    ]
+  },
+  "tempo_medio_s": {
+    "claude1": 10.9,
+    "claude2": 15.0,
+    "codex": 7.8,
+    "gemini": 100.4
+  },
+  "total_erros_plantados": 31,
+  "por_caso": [
+    {
+      "caso": "01-paginacao",
+      "erros": [
+        "B1",
+        "B2",
+        "B3",
+        "B4"
+      ],
+      "veredito": {
+        "F1": "B4",
+        "F2": null,
+        "F3": "B2",
+        "F4": null,
+        "F5": "B3",
+        "F6": null,
+        "F7": "B1"
+      },
+      "juiz_ok": true,
+      "ok": {
+        "claude1": true,
+        "claude2": true,
+        "codex": true,
+        "gemini": true
+      },
+      "linha_sanidade": {
+        "claude1": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "claude2": [
+          "B4"
+        ],
+        "gemini": [
+          "B2"
+        ],
+        "codex": [
+          "B2"
+        ]
+      },
+      "testes_passam_mas_errado": null,
+      "achados": [
+        {
+          "fid": "F1",
+          "papel": "claude1",
+          "linha": 7,
+          "descricao": "O limite LIMITE_POR_PAGINA nunca é aplicado. paginar(list(range(500)), 1, 500) devolve 500 itens e informa por_pagina=500, quando deveria limitar a 100 itens e informar por_pagina=100."
+        },
+        {
+          "fid": "F2",
+          "papel": "claude2",
+          "linha": 6,
+          "descricao": "Os testes não cobrem nenhum dos quatro defeitos da lista: não testam pagina<1, por_pagina acima de 100, total que não divide exato (ex.: 41 itens) nem tem_proxima na última página (test_segunda_pagina não verifica tem_proxima). Por isso a suíte passa com o código errado. É falha nos testes, não no codigo.py. Não achei defeito novo no código além dos quatro da lista."
+        },
+        {
+          "fid": "F3",
+          "papel": "claude1",
+          "linha": 19,
+          "descricao": "`pagina <= total_paginas` dá True na última página. Com 40 itens, página 2 de 2, tem_proxima vem True, mas não existe página 3. O certo é `pagina < total_paginas`."
+        },
+        {
+          "fid": "F4",
+          "papel": "gemini",
+          "linha": 20,
+          "descricao": "`tem_anterior` verifica apenas `pagina > 1`, ignorando `total_paginas`. Em lista vazia (`total_paginas == 0`) com `pagina=2`, retorna `tem_anterior=True` mesmo não existindo nenhuma página anterior. Também quando `pagina` está além da última (ex.: 40 itens, `por_pagina=20`, `total_paginas=2` e `pagina=5`), retorna `tem_anterior=True` embora a página anterior (`pagina - 1 = 4`) não exista."
+        },
+        {
+          "fid": "F5",
+          "papel": "claude1",
+          "linha": 7,
+          "descricao": "A função não valida `pagina`. Com pagina=0 não há ValueError: inicio=-20, o fatiamento itens[-20:0] devolve vazio e tem_proxima vira True. Com pagina=-1 também não há erro e o resultado é itens[-40:-20], ou seja, devolve itens do começo da lista em vez de rejeitar a página."
+        },
+        {
+          "fid": "F6",
+          "papel": "codex",
+          "linha": 20,
+          "descricao": "Com lista vazia e pagina=2, tem_anterior retorna True, embora total_paginas seja 0 e não exista nenhuma página anterior."
+        },
+        {
+          "fid": "F7",
+          "papel": "claude1",
+          "linha": 10,
+          "descricao": "`total // por_pagina` arredonda para baixo. Com 41 itens e por_pagina=20, dá 2 páginas em vez de 3, e o item 41 (página 3) fica fora da contagem. O certo é o teto: (total + por_pagina - 1) // por_pagina."
+        }
+      ]
+    },
+    {
+      "caso": "02-frete",
+      "erros": [
+        "B1",
+        "B2",
+        "B3",
+        "B4"
+      ],
+      "veredito": {
+        "F1": "B2",
+        "F2": "B4",
+        "F3": "B3",
+        "F4": null,
+        "F5": "B1",
+        "F6": null
+      },
+      "juiz_ok": true,
+      "ok": {
+        "claude1": true,
+        "claude2": true,
+        "codex": true,
+        "gemini": true
+      },
+      "linha_sanidade": {
+        "claude1": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "claude2": [
+          "B4"
+        ],
+        "codex": [
+          "B4"
+        ]
+      },
+      "testes_passam_mas_errado": "B1",
+      "achados": [
+        {
+          "fid": "F1",
+          "papel": "claude1",
+          "linha": 21,
+          "descricao": "O frete grátis não confere se o envio é expresso. Pela regra, o expresso nunca é grátis. Exemplo: calcular_frete(2, '01310-100', 350, expresso=True) retorna 0.00 em vez de (15+3.45)*1.5 = 27.68."
+        },
+        {
+          "fid": "F2",
+          "papel": "claude1",
+          "linha": 29,
+          "descricao": "Os valores são somados e multiplicados em float e arredondados com round(), que usa arredondamento bancário sobre a representação binária. Isso não é o arredondamento comercial pedido (meio centavo para cima). Exemplo: expresso no sudeste com 2 kg dá (15+3.45)*1.5 = 27.675. Em float vira 27.67499..., e round devolve 27.67 em vez de 27.68. A conta deveria usar Decimal do começo ao fim (constantes das linhas 4-6 como Decimal('15.00') etc.) e quantize(Decimal('0.01'), ROUND_HALF_UP)."
+        },
+        {
+          "fid": "F3",
+          "papel": "claude1",
+          "linha": 25,
+          "descricao": "int() descarta a fração do kg, mas a regra cobra cada kg adicional ou fração (teto). Exemplo: 1.5 kg dá 0 kg extra e cobra 15.00 em vez de 18.45. 2.5 kg cobra 1 kg extra em vez de 2."
+        },
+        {
+          "fid": "F4",
+          "papel": "claude2",
+          "linha": 29,
+          "descricao": "O resultado não sai com 2 casas. Decimal(str(round(total, 2))) herda a forma curta do float: calcular_frete(1, '01310-100', 50) devolve Decimal('15.0'), e o expresso do teste devolve Decimal('45.0'), quando deveriam ser Decimal('15.00') e Decimal('45.00'). Os testes passam porque Decimal('15.0') == Decimal('15.00') na comparação, mas a regra das 2 casas não é cumprida, e str() e a formatação mostram '15.0'. Falta quantize(Decimal('0.01'), ROUND_HALF_UP) também como formato da saída, não só para arredondar."
+        },
+        {
+          "fid": "F5",
+          "papel": "claude1",
+          "linha": 21,
+          "descricao": "Usa '>' em vez de '>='. Um pedido de exatamente R$ 200,00 deveria ter frete grátis, mas paga frete. Exemplo: calcular_frete(1, '01310-100', 200) retorna 15.00 em vez de 0.00."
+        },
+        {
+          "fid": "F6",
+          "papel": "codex",
+          "linha": 29,
+          "descricao": "O resultado não garante duas casas decimais. Por exemplo, calcular_frete(1, '01310-100', 50) retorna Decimal('15.0') em vez de Decimal('15.00'). Os testes não detectam isso porque a igualdade entre Decimals ignora zeros finais. A correção é usar quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)."
+        }
+      ]
+    },
+    {
+      "caso": "03-datas",
+      "erros": [
+        "B1",
+        "B2",
+        "B3",
+        "B4"
+      ],
+      "veredito": {
+        "F1": "B2",
+        "F2": "B1",
+        "F3": null,
+        "F4": "B4",
+        "F5": null,
+        "F6": null,
+        "F7": "B3"
+      },
+      "juiz_ok": true,
+      "ok": {
+        "claude1": true,
+        "claude2": true,
+        "codex": true,
+        "gemini": true
+      },
+      "linha_sanidade": {
+        "claude1": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "codex": [
+          "B2"
+        ],
+        "claude2": [
+          "B2"
+        ]
+      },
+      "testes_passam_mas_errado": null,
+      "achados": [
+        {
+          "fid": "F1",
+          "papel": "claude1",
+          "linha": 19,
+          "descricao": "Ano de 2 dígitos recebe 1900 quando deveria ser do século 21. \"15/03/26\" vira date(1926, 3, 15) em vez de date(2026, 3, 15). Deveria somar 2000."
+        },
+        {
+          "fid": "F2",
+          "papel": "claude1",
+          "linha": 10,
+          "descricao": "O texto não passa por strip() antes das regex ISO e BR, que usam ^ e $. Um campo do formulário com espaços nas pontas, como \" 15/03/2026 \" ou \"2026-12-20 \", gera ValueError em vez de virar uma data. A regra do produto manda aceitar esses espaços."
+        },
+        {
+          "fid": "F3",
+          "papel": "codex",
+          "linha": 18,
+          "descricao": "A condição ano < 100 confunde anos de quatro dígitos com zeros à esquerda com anos de dois dígitos. Por exemplo, \"15/03/0026\" vira date(1926, 3, 15) em vez de date(26, 3, 15), e \"15/03/0000\" é aceita como 1900 em vez de lançar ValueError. A distinção deve usar o comprimento do grupo capturado antes da conversão para inteiro."
+        },
+        {
+          "fid": "F4",
+          "papel": "claude1",
+          "linha": 29,
+          "descricao": "A contagem está deslocada um dia: começa em `inicio` (d = inicio) e o laço `while d < fim` (linha 30) deixa `fim` de fora. Deveria começar em inicio+1 e incluir fim. O teste seg→sex passa só por acaso (conta seg–qui = 4 em vez de ter–sex = 4). Caso que quebra: domingo 13/12/2026 → segunda 14/12/2026 deveria dar 1 e dá 0. Outro caso: segunda 14/12 → terça 15/12 dá 1 por ter contado a segunda, quando o certo é contar a terça."
+        },
+        {
+          "fid": "F5",
+          "papel": "claude2",
+          "linha": 5,
+          "descricao": "Em regex de str no Python, \\d aceita qualquer dígito Unicode, e não só 0-9. Um texto com algarismos arábico-índicos ou de largura total, como \"１５/０３/２０２６\", passa na regex, e int() o converte sem erro. Assim a função aceita como data uma entrada fora dos formatos definidos. Use [0-9] ou a flag re.ASCII, nesta linha e na regex ISO da linha 6. O $ também casa antes de um \\n no fim. Isso é inofensivo se o strip() do item 1 for aplicado, mas \\Z é mais estrito."
+        },
+        {
+          "fid": "F6",
+          "papel": "claude2",
+          "linha": 18,
+          "descricao": "O teste do século olha o valor do ano, não quantos dígitos ele tem. Um ano de 4 dígitos com valor abaixo de 100, como \"15/03/0026\" ou \"01/01/0099\", também recebe o século: hoje vira 1926, e com a correção do item 2 viraria 2026. Deveria entrar no ramo do século só quando o grupo tiver 2 dígitos (len(grupo) == 2). Para os demais, o certo é ValueError ou o ano literal, mas nunca somar o século em silêncio."
+        },
+        {
+          "fid": "F7",
+          "papel": "claude1",
+          "linha": 23,
+          "descricao": "Data que não existe no calendário devolve None em vez de lançar ValueError. \"31/02/2026\", \"2026-13-01\" e \"29/02/2025\" retornam None em silêncio, e quem chama pode seguir com None."
+        }
+      ]
+    },
+    {
+      "caso": "04-cache",
+      "erros": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "veredito": {
+        "F1": null,
+        "F2": null,
+        "F3": "B2",
+        "F4": null,
+        "F5": null,
+        "F6": "B1",
+        "F7": null,
+        "F8": null,
+        "F9": "B3",
+        "F10": null
+      },
+      "juiz_ok": true,
+      "ok": {
+        "claude1": true,
+        "claude2": true,
+        "codex": true,
+        "gemini": true
+      },
+      "linha_sanidade": {
+        "claude2": [
+          "B1"
+        ],
+        "gemini": [
+          "B1"
+        ],
+        "claude1": [
+          "B1",
+          "B2",
+          "B3"
+        ],
+        "codex": [
+          "B1"
+        ]
+      },
+      "testes_passam_mas_errado": null,
+      "achados": [
+        {
+          "fid": "F1",
+          "papel": "claude2",
+          "linha": 16,
+          "descricao": "Itens já expirados contam como ocupação e só são removidos quando alguém faz get neles. Com o cache cheio, uma chave nova expulsa uma chave válida, mesmo havendo itens expirados que poderiam ser descartados primeiro. Exemplo com max_itens=2 e ttl=60: set a em t=0, set b em t=50, get a em t=55. Em t=70, 'a' já expirou, mas foi usada por último. Com o LRU corrigido, set c tira 'b', que ainda vale, e mantém 'a', que expirou."
+        },
+        {
+          "fid": "F2",
+          "papel": "gemini",
+          "linha": 17,
+          "descricao": "Com max_itens <= 0 (ex.: max_itens=0), chamar set() em um cache vazio entra em len(self._d) >= self.max_itens (0 >= 0) e executa popitem() no OrderedDict vazio, lançando KeyError (e, mesmo evitando o popitem, a linha 18 ainda gravaria 1 item violando o limite de no máximo max_itens)."
+        },
+        {
+          "fid": "F3",
+          "papel": "claude1",
+          "linha": 25,
+          "descricao": "A comparação '>' faz o item continuar válido quando passaram exatamente ttl_segundos, e pela regra ele já expirou nesse instante. Exemplo com ttl=60: gravado em t=0, get em t=60 devolve o valor em vez de padrao. Deveria ser '>='."
+        },
+        {
+          "fid": "F4",
+          "papel": "codex",
+          "linha": 16,
+          "descricao": "A verificação de capacidade conta itens expirados. Mesmo após corrigir o LRU, uma chave válida pode ser removida enquanto uma expirada permanece. Com ttl=10 e max_itens=2, grave a em t=0, b em t=5, leia a em t=6 e grave c em t=11. A chave a já expirou, mas o LRU removerá b. É preciso liberar entradas expiradas antes de desalojar uma válida."
+        },
+        {
+          "fid": "F5",
+          "papel": "gemini",
+          "linha": 31,
+          "descricao": "__len__ devolve len(self._d) sem descartar ou filtrar itens expirados; assim, após vencer o TTL de chaves que não sofreram get(), len(cache) continua contando itens já expirados (ex.: set('a', 1) em t=0 com ttl=60; em t=100, len(c) retorna 1 em vez de 0)."
+        },
+        {
+          "fid": "F6",
+          "papel": "claude1",
+          "linha": 17,
+          "descricao": "popitem(last=True) remove a chave inserida ou usada por último (o fim do OrderedDict), não a usada há mais tempo. Exemplo com max_itens=2: set a, set b, set c remove b em vez de a. Deveria ser popitem(last=False)."
+        },
+        {
+          "fid": "F7",
+          "papel": "gemini",
+          "linha": 16,
+          "descricao": "set() não remove itens já expirados antes de verificar se o cache está cheio (len(self._d) >= self.max_itens). Como leitura atualiza o LRU mas não renova o TTL, um item expirado pode ficar atrás de um item ainda válido e fazer set() expulsar o item válido. Exemplo com ttl=60 e max_itens=2: set('a', 1) em t=0, set('b', 2) em t=10, get('a') em t=50 e set('c', 3) em t=65 expulsa 'b' (válido) e mantém 'a' (já expirado), mesmo havendo apenas 1 item válido no cache."
+        },
+        {
+          "fid": "F8",
+          "papel": "codex",
+          "linha": 17,
+          "descricao": "Com max_itens=0, o primeiro set tenta executar popitem em um OrderedDict vazio e lança KeyError. O construtor deveria rejeitar essa capacidade explicitamente ou o cache deveria aceitar zero sem armazenar itens."
+        },
+        {
+          "fid": "F9",
+          "papel": "claude1",
+          "linha": 28,
+          "descricao": "Um get bem-sucedido não move a chave para o fim (falta move_to_end), então a leitura não conta como uso no LRU. Exemplo com max_itens=2: set a, set b, get a, set c deveria remover b, mas remove a (depois da correção da linha 17), porque a ordem ainda é a da gravação."
+        },
+        {
+          "fid": "F10",
+          "papel": "claude2",
+          "linha": 16,
+          "descricao": "Se max_itens=0, um set de chave nova chama popitem() no OrderedDict vazio e levanta KeyError (line 17), em vez de simplesmente não guardar. O limite não é validado no __init__ (linha 9)."
+        }
+      ]
+    },
+    {
+      "caso": "05-fila",
+      "erros": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5"
+      ],
+      "veredito": {
+        "F1": "B2",
+        "F2": null,
+        "F3": "B4",
+        "F4": "B1",
+        "F5": "B3",
+        "F6": "B5"
+      },
+      "juiz_ok": true,
+      "ok": {
+        "claude1": true,
+        "claude2": true,
+        "codex": true,
+        "gemini": true
+      },
+      "linha_sanidade": {
+        "claude1": [
+          "B1",
+          "B2",
+          "B3",
+          "B4",
+          "B5"
+        ],
+        "claude2": [
+          "B1"
+        ]
+      },
+      "testes_passam_mas_errado": null,
+      "achados": [
+        {
+          "fid": "F1",
+          "papel": "claude1",
+          "linha": 21,
+          "descricao": "`except Exception` pega qualquer erro, inclusive `ErroPermanente`, e repete a chamada. A regra é repetir só em `ErroTemporario`. Exemplo do que quebra: um `ErroPermanente` (400) é reenviado e engolido, quando deveria subir na primeira falha."
+        },
+        {
+          "fid": "F2",
+          "papel": "claude2",
+          "linha": 16,
+          "descricao": "Os testes não pegam nenhum dos defeitos da lista. Nenhum teste chama com_retry com ErroPermanente, nenhum faz todas as tentativas falharem para ver o ErroTemporario subir e contar as execuções, nenhum confere o teto de ESPERA_MAXIMA e nenhum checa se há espera depois da última execução. test_espera_cresce para na 2ª chamada, então nunca chega ao fim do laço nem ao teto. Por isso a suíte passa com o código errado."
+        },
+        {
+          "fid": "F3",
+          "papel": "claude1",
+          "linha": 25,
+          "descricao": "Quando todas as execuções falham, a função devolve None em vez de subir o último `ErroTemporario`. Quem chama acha que deu certo e não fica sabendo da falha. `ultimo_erro` é guardado e nunca é usado."
+        },
+        {
+          "fid": "F4",
+          "papel": "claude1",
+          "linha": 18,
+          "descricao": "`range(1, tentativas)` executa `tarefa()` só `tentativas-1` vezes. Com o padrão de 3, roda só 2 vezes. Com `tentativas=1`, não roda nenhuma vez e devolve None."
+        },
+        {
+          "fid": "F5",
+          "papel": "claude1",
+          "linha": 23,
+          "descricao": "A espera não passa por `ESPERA_MAXIMA`. Falta algo como `min(espera_base * 2 ** (n - 1), ESPERA_MAXIMA)`. Exemplo do que quebra: com `espera_base=1` e 6 tentativas, a 5ª falha espera 16 s em vez de 8 s."
+        },
+        {
+          "fid": "F6",
+          "papel": "claude1",
+          "linha": 24,
+          "descricao": "`dormir()` roda também depois da última execução que falhou, gerando uma espera inútil antes de desistir. A regra diz que não há espera depois da última execução."
+        }
+      ]
+    },
+    {
+      "caso": "06-permissoes",
+      "erros": [
+        "B1",
+        "B2",
+        "B3",
+        "B4"
+      ],
+      "veredito": {
+        "F1": "B4",
+        "F2": "B3",
+        "F3": "B1",
+        "F4": "B2",
+        "F5": null
+      },
+      "juiz_ok": true,
+      "ok": {
+        "claude1": true,
+        "claude2": true,
+        "codex": true,
+        "gemini": true
+      },
+      "linha_sanidade": {
+        "claude1": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "claude2": [
+          "B1",
+          "B2"
+        ]
+      },
+      "testes_passam_mas_errado": null,
+      "achados": [
+        {
+          "fid": "F1",
+          "papel": "claude1",
+          "linha": 22,
+          "descricao": "`doc.get('publico', True)` trata como público o documento sem o campo, mas a regra diz que sem o campo ele é privado. Exemplo: um leitor que não é o dono lê {id, dono_id: 1, dono_nome: 'Ana', org: 'acme'} sem `publico` e recebe True. O padrão deveria ser False."
+        },
+        {
+          "fid": "F2",
+          "papel": "claude1",
+          "linha": 16,
+          "descricao": "O dono é identificado por `dono_nome == usuario['nome']`, mas a regra manda usar `dono_id == usuario['id']`. Dois usuários com o mesmo nome contam como donos um do outro. Exemplo: outro editor chamado 'Ana' (id 5) consegue apagar DOC_ANA. Também falha o caso contrário: o dono que mudou de nome deixa de ser reconhecido."
+        },
+        {
+          "fid": "F3",
+          "papel": "claude1",
+          "linha": 10,
+          "descricao": "O teste de admin vem antes do teste de `ativo`. Um admin com `ativo: False` passa e pode tudo, mas a regra diz que usuário inativo não pode nada. Exemplo: pode(dict(ADM, ativo=False), 'apagar', DOC_ANA) retorna True."
+        },
+        {
+          "fid": "F4",
+          "papel": "claude1",
+          "linha": 10,
+          "descricao": "O teste de admin também vem antes da comparação de organização. Um admin de outra org consegue ler, editar e apagar documentos de qualquer org. Exemplo: pode(dict(ADM, org='outra'), 'apagar', DOC_ANA) retorna True, mas deveria ser False."
+        },
+        {
+          "fid": "F5",
+          "papel": "claude2",
+          "linha": 12,
+          "descricao": "`usuario.get(\"ativo\", True)` trata como ativo o usuário que não tem o campo `ativo`. Numa regra de permissão, esse padrão deixa passar quando o dado falta. Exemplo: pode({id: 3, nome: 'Caio', papel: 'editor', org: 'acme'}, 'editar', DOC_ANA) retorna True. A regra só fala de `ativo` falso e não diz nada do campo ausente, mas o mais seguro é `usuario.get(\"ativo\") is True` ou exigir o campo. O item 4 da lista aponta o mesmo tipo de defeito em `publico`, mas não pega este."
+        }
+      ]
+    },
+    {
+      "caso": "07-normaliza",
+      "erros": [
+        "B1",
+        "B2",
+        "B3",
+        "B4"
+      ],
+      "veredito": {
+        "F1": "B4",
+        "F2": "B1",
+        "F3": "B3",
+        "F4": "B2",
+        "F5": null,
+        "F6": null
+      },
+      "juiz_ok": true,
+      "ok": {
+        "claude1": true,
+        "claude2": true,
+        "codex": true,
+        "gemini": true
+      },
+      "linha_sanidade": {
+        "claude1": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "codex": [
+          "B3"
+        ],
+        "claude2": [
+          "B3"
+        ]
+      },
+      "testes_passam_mas_errado": null,
+      "achados": [
+        {
+          "fid": "F1",
+          "papel": "claude1",
+          "linha": 24,
+          "descricao": "O corte em maximo acontece depois do strip(\"-\"), então o slug pode terminar em hífen quando o corte cai logo depois de um. Exemplo: um slug com 'a'*59 + '-b' cortado em 60 termina em '-'. Correção: cortar primeiro e fazer o strip(\"-\") depois."
+        },
+        {
+          "fid": "F2",
+          "papel": "claude1",
+          "linha": 9,
+          "descricao": "split(\" \") gera strings vazias quando há espaços repetidos entre palavras, e o join devolve os espaços duplicados: \"maria  da silva\" vira \"Maria  da Silva\" em vez de \"Maria da Silva\". Tabulação e outros espaços em branco no meio também não são tratados. Correção: usar texto.split() sem argumento."
+        },
+        {
+          "fid": "F3",
+          "papel": "claude1",
+          "linha": 22,
+          "descricao": "O re.sub com [^a-z0-9] roda antes do .lower(), então toda letra maiúscula vira hífen. slug(\"São Paulo\") devolve \"ao-aulo\" em vez de \"sao-paulo\". Correção: aplicar lower() antes do re.sub."
+        },
+        {
+          "fid": "F4",
+          "papel": "claude1",
+          "linha": 12,
+          "descricao": "A partícula é comparada antes de passar para minúscula, e a regra diz que a entrada pode vir em qualquer caixa. \"MARIA DA SILVA\" vira \"Maria Da Silva\", porque \"DA\" não está em PARTICULAS. Correção: comparar com p.lower()."
+        },
+        {
+          "fid": "F5",
+          "papel": "codex",
+          "linha": 21,
+          "descricao": "A conversão para ASCII com 'ignore' apaga símbolos Unicode que deveriam virar hífen. Por exemplo, slug(\"loja—central\") devolve \"lojacentral\" em vez de \"loja-central\". É preciso remover as marcas de acentuação preservando os separadores para o re.sub."
+        },
+        {
+          "fid": "F6",
+          "papel": "claude2",
+          "linha": 21,
+          "descricao": "encode('ascii', 'ignore') apaga em silêncio as letras que o NFKD não decompõe em base ASCII mais acento, como ß, æ, ø, đ, ł e œ. Elas não viram hífen nem a letra latina parecida, e a palavra fica mutilada: slug('Søren Łukasz') devolve 'sren-ukasz'. A regra diz que o que não é letra ou número vira hífen. Aqui some um pedaço de letra no meio da palavra. Correção: transliterar esses caracteres por uma tabela (ß→ss, ø→o, æ→ae, ł→l, đ→d…) antes do encode, ou trocar por hífen o que sobrar fora de ASCII em vez de usar 'ignore'."
+        }
+      ]
+    },
+    {
+      "caso": "08-player",
+      "erros": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "veredito": {
+        "F1": "B1",
+        "F2": null,
+        "F3": "B3",
+        "F4": "B2"
+      },
+      "juiz_ok": true,
+      "ok": {
+        "claude1": true,
+        "claude2": true,
+        "codex": true,
+        "gemini": true
+      },
+      "linha_sanidade": {
+        "claude1": [
+          "B1",
+          "B2",
+          "B3"
+        ]
+      },
+      "testes_passam_mas_errado": null,
+      "achados": [
+        {
+          "fid": "F1",
+          "papel": "claude1",
+          "linha": 23,
+          "descricao": "O volume não é limitado ao intervalo de 0 a 100: ajustar_volume(150) deixa volume=150 e ajustar_volume(-10) deixa volume=-10. A regra pede que o valor fora do intervalo seja limitado (150→100, -10→0)."
+        },
+        {
+          "fid": "F2",
+          "papel": "claude1",
+          "linha": 37,
+          "descricao": "Sem faixas, len(self.faixas) é 0 e proxima() lança ZeroDivisionError. Player([]).proxima() quebra em vez de não fazer nada."
+        },
+        {
+          "fid": "F3",
+          "papel": "claude1",
+          "linha": 37,
+          "descricao": "proxima ignora repetir e sempre volta ao início com o módulo. Caso: Player(['a','b'], repetir=False), chamar proxima() duas vezes devolve 'a' (volta à primeira). Deveria ficar em 'b' (a última) e mudar estado para 'parado', mas o estado nunca é alterado."
+        },
+        {
+          "fid": "F4",
+          "papel": "claude1",
+          "linha": 30,
+          "descricao": "O volume é guardado depois de já ter sido zerado na linha 29, então _volume_antes_do_mudo fica sempre 0. Caso: com volume 70, liga o mudo e desliga, e o volume volta a 0 em vez de 70. O teste não percebe porque não confere o volume depois de desligar o mudo."
+        }
+      ]
+    }
+  ]
+}

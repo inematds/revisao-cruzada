@@ -1,0 +1,4 @@
+   · perguntar:B: codex (gpt-6.3-astra) 16.3s, 866 car.
+   · perguntar:A: claude (claude-opus-5-5) 21.5s, 1642 car.
+   · perguntar:compara: claude (claude-opus-5-5) 27.5s, 1805 car.
+gravado: resultados/niveis/1-perguntar/perguntar.md

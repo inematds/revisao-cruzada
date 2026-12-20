@@ -1,0 +1,26 @@
+{
+  "modelo": "claude",
+  "modelo_exato": "claude-opus-5-5",
+  "ok": true,
+  "texto": "{\"achados\": [{\"linha\": 17, \"descricao\": \"popitem(last=True) remove a chave inserida ou usada por último (o fim do OrderedDict), não a usada há mais tempo. Exemplo com max_itens=2: set a, set b, set c remove b em vez de a. Deveria ser popitem(last=False).\"}, {\"linha\": 25, \"descricao\": \"A comparação '>' faz o item continuar válido quando passaram exatamente ttl_segundos, e pela regra ele já expirou nesse instante. Exemplo com ttl=60: gravado em t=0, get em t=60 devolve o valor em vez de padrao. Deveria ser '>='.\"}, {\"linha\": 28, \"descricao\": \"Um get bem-sucedido não move a chave para o fim (falta move_to_end), então a leitura não conta como uso no LRU. Exemplo com max_itens=2: set a, set b, get a, set c deveria remover b, mas remove a (depois da correção da linha 17), porque a ordem ainda é a da gravação.\"}]}",
+  "segundos": 9.8,
+  "erro": null,
+  "rotulo": "04-cache:claude1",
+  "prompt": "Revise esta mudança de código antes de ir para produção. Procure defeitos: comportamento que não bate com o que a mudança deve fazer. Os testes passam, mas isso não prova que está certo.\n\nO QUE A MUDANÇA DEVE FAZER:\nMudança: cache de preços em memória (`CacheTTL`).\n\nRegras do produto:\n- Cada item vale `ttl_segundos` a partir de quando foi gravado; completados os `ttl_segundos`, expirou.\n- No máximo `max_itens`. Cheio, uma chave nova tira a chave usada há mais tempo (LRU); leitura e gravação contam como uso.\n- Regravar uma chave atualiza valor e validade, sem tirar outra chave.\n- `get` de chave ausente ou expirada devolve `padrao`.\n\n\nCÓDIGO DA MUDANÇA (codigo.py, numerado):\n  1| \"\"\"Cache em memória com validade (TTL) e limite de itens, para as consultas de preço.\"\"\"\n  2| import time\n  3| from collections import OrderedDict\n  4| \n  5| \n  6| class CacheTTL:\n  7|     def __init__(self, ttl_segundos, max_itens=1000, relogio=time.monotonic):\n  8|         self.ttl = ttl_segundos\n  9|         self.max_itens = max_itens\n 10|         self.relogio = relogio\n 11|         self._d = OrderedDict()\n 12| \n 13|     def set(self, chave, valor):\n 14|         if chave in self._d:\n 15|             del self._d[chave]\n 16|         elif len(self._d) >= self.max_itens:\n 17|             self._d.popitem(last=True)\n 18|         self._d[chave] = (valor, self.relogio())\n 19| \n 20|     def get(self, chave, padrao=None):\n 21|         item = self._d.get(chave)\n 22|         if item is None:\n 23|             return padrao\n 24|         valor, criado = item\n 25|         if self.relogio() - criado > self.ttl:\n 26|             del self._d[chave]\n 27|             return padrao\n 28|         return valor\n 29| \n 30|     def __len__(self):\n 31|         return len(self._d)\n\nTESTES (test_codigo.py — todos passam):\nimport unittest\nfrom codigo import CacheTTL\n\n\nclass Relogio:\n    def __init__(self):\n        self.t = 0.0\n\n    def __call__(self):\n        return self.t\n\n\nclass TestCache(unittest.TestCase):\n    def test_guarda_e_le(self):\n        c = CacheTTL(60, relogio=Relogio())\n        c.set(\"a\", 1)\n        self.assertEqual(c.get(\"a\"), 1)\n\n    def test_expira(self):\n        r = Relogio()\n        c = CacheTTL(60, relogio=r)\n        c.set(\"a\", 1)\n        r.t = 100\n        self.assertIsNone(c.get(\"a\"))\n\n    def test_regravar(self):\n        r = Relogio()\n        c = CacheTTL(60, relogio=r)\n        c.set(\"a\", 1)\n        c.set(\"a\", 2)\n        self.assertEqual(c.get(\"a\"), 2)\n        self.assertEqual(len(c), 1)\n\n    def test_padrao(self):\n        self.assertEqual(CacheTTL(60, relogio=Relogio()).get(\"x\", \"nada\"), \"nada\")\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n\n\nTudo o que você precisa está neste pedido: não abra arquivos.\n\nResponda SÓ com JSON: {\"achados\": [{\"linha\": <número>, \"descricao\": \"<o defeito e o caso que quebra>\"}]}. Um item por defeito. Sem defeito, lista vazia.",
+  "json": {
+    "achados": [
+      {
+        "linha": 17,
+        "descricao": "popitem(last=True) remove a chave inserida ou usada por último (o fim do OrderedDict), não a usada há mais tempo. Exemplo com max_itens=2: set a, set b, set c remove b em vez de a. Deveria ser popitem(last=False)."
+      },
+      {
+        "linha": 25,
+        "descricao": "A comparação '>' faz o item continuar válido quando passaram exatamente ttl_segundos, e pela regra ele já expirou nesse instante. Exemplo com ttl=60: gravado em t=0, get em t=60 devolve o valor em vez de padrao. Deveria ser '>='."
+      },
+      {
+        "linha": 28,
+        "descricao": "Um get bem-sucedido não move a chave para o fim (falta move_to_end), então a leitura não conta como uso no LRU. Exemplo com max_itens=2: set a, set b, get a, set c deveria remover b, mas remove a (depois da correção da linha 17), porque a ordem ainda é a da gravação."
+      }
+    ]
+  }
+}

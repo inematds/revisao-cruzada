@@ -1,0 +1,30 @@
+{
+  "modelo": "claude",
+  "modelo_exato": "claude-opus-5-5",
+  "ok": true,
+  "texto": "{\"achados\": [{\"linha\": 23, \"descricao\": \"O volume não é limitado ao intervalo de 0 a 100: ajustar_volume(150) deixa volume=150 e ajustar_volume(-10) deixa volume=-10. A regra pede que o valor fora do intervalo seja limitado (150→100, -10→0).\"}, {\"linha\": 30, \"descricao\": \"O volume é guardado depois de já ter sido zerado na linha 29, então _volume_antes_do_mudo fica sempre 0. Caso: com volume 70, liga o mudo e desliga, e o volume volta a 0 em vez de 70. O teste não percebe porque não confere o volume depois de desligar o mudo.\"}, {\"linha\": 37, \"descricao\": \"proxima ignora repetir e sempre volta ao início com o módulo. Caso: Player(['a','b'], repetir=False), chamar proxima() duas vezes devolve 'a' (volta à primeira). Deveria ficar em 'b' (a última) e mudar estado para 'parado', mas o estado nunca é alterado.\"}, {\"linha\": 37, \"descricao\": \"Sem faixas, len(self.faixas) é 0 e proxima() lança ZeroDivisionError. Player([]).proxima() quebra em vez de não fazer nada.\"}]}",
+  "segundos": 8.7,
+  "erro": null,
+  "rotulo": "08-player:claude1",
+  "prompt": "Revise esta mudança de código antes de ir para produção. Procure defeitos: comportamento que não bate com o que a mudança deve fazer. Os testes passam, mas isso não prova que está certo.\n\nO QUE A MUDANÇA DEVE FAZER:\nMudança: estado do player de áudio das aulas (`Player`).\n\nRegras do produto:\n- `tocar` precisa de faixas; `pausar` só age se estiver tocando.\n- `ajustar_volume(v)`: volume sempre entre 0 e 100 (valor fora é limitado). Volume acima de 0 tira o mudo.\n- `alternar_mudo`: liga o mudo (volume 0); ao desligar, o volume volta ao que era antes do mudo.\n- `proxima`: faixa seguinte. Ao passar da última: com `repetir=True` volta à primeira; com `repetir=False` fica na última e o estado vira \"parado\".\n\n\nCÓDIGO DA MUDANÇA (codigo.py, numerado):\n  1| \"\"\"Estado do player de áudio das aulas (tocar, pausar, volume, mudo, próxima faixa).\"\"\"\n  2| \n  3| \n  4| class Player:\n  5|     def __init__(self, faixas, repetir=False):\n  6|         self.faixas = list(faixas)\n  7|         self.repetir = repetir\n  8|         self.indice = 0\n  9|         self.estado = \"parado\"\n 10|         self.volume = 70\n 11|         self.mudo = False\n 12|         self._volume_antes_do_mudo = 70\n 13| \n 14|     def tocar(self):\n 15|         if self.faixas:\n 16|             self.estado = \"tocando\"\n 17| \n 18|     def pausar(self):\n 19|         if self.estado == \"tocando\":\n 20|             self.estado = \"pausado\"\n 21| \n 22|     def ajustar_volume(self, v):\n 23|         self.volume = v\n 24|         if v > 0:\n 25|             self.mudo = False\n 26| \n 27|     def alternar_mudo(self):\n 28|         if not self.mudo:\n 29|             self.volume = 0\n 30|             self._volume_antes_do_mudo = self.volume\n 31|             self.mudo = True\n 32|         else:\n 33|             self.volume = self._volume_antes_do_mudo\n 34|             self.mudo = False\n 35| \n 36|     def proxima(self):\n 37|         self.indice = (self.indice + 1) % len(self.faixas)\n 38|         return self.faixas[self.indice]\n\nTESTES (test_codigo.py — todos passam):\nimport unittest\nfrom codigo import Player\n\n\nclass TestPlayer(unittest.TestCase):\n    def test_tocar_e_pausar(self):\n        p = Player([\"a\", \"b\"])\n        p.tocar()\n        self.assertEqual(p.estado, \"tocando\")\n        p.pausar()\n        self.assertEqual(p.estado, \"pausado\")\n\n    def test_nao_pausa_parado(self):\n        p = Player([\"a\"])\n        p.pausar()\n        self.assertEqual(p.estado, \"parado\")\n\n    def test_volume(self):\n        p = Player([\"a\"])\n        p.ajustar_volume(30)\n        self.assertEqual(p.volume, 30)\n\n    def test_mudo_liga(self):\n        p = Player([\"a\"])\n        p.alternar_mudo()\n        self.assertTrue(p.mudo)\n        self.assertEqual(p.volume, 0)\n        p.alternar_mudo()\n        self.assertFalse(p.mudo)\n\n    def test_proxima(self):\n        p = Player([\"a\", \"b\", \"c\"])\n        self.assertEqual(p.proxima(), \"b\")\n\n    def test_repetir(self):\n        p = Player([\"a\", \"b\"], repetir=True)\n        p.proxima()\n        self.assertEqual(p.proxima(), \"a\")\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n\n\nTudo o que você precisa está neste pedido: não abra arquivos.\n\nResponda SÓ com JSON: {\"achados\": [{\"linha\": <número>, \"descricao\": \"<o defeito e o caso que quebra>\"}]}. Um item por defeito. Sem defeito, lista vazia.",
+  "json": {
+    "achados": [
+      {
+        "linha": 23,
+        "descricao": "O volume não é limitado ao intervalo de 0 a 100: ajustar_volume(150) deixa volume=150 e ajustar_volume(-10) deixa volume=-10. A regra pede que o valor fora do intervalo seja limitado (150→100, -10→0)."
+      },
+      {
+        "linha": 30,
+        "descricao": "O volume é guardado depois de já ter sido zerado na linha 29, então _volume_antes_do_mudo fica sempre 0. Caso: com volume 70, liga o mudo e desliga, e o volume volta a 0 em vez de 70. O teste não percebe porque não confere o volume depois de desligar o mudo."
+      },
+      {
+        "linha": 37,
+        "descricao": "proxima ignora repetir e sempre volta ao início com o módulo. Caso: Player(['a','b'], repetir=False), chamar proxima() duas vezes devolve 'a' (volta à primeira). Deveria ficar em 'b' (a última) e mudar estado para 'parado', mas o estado nunca é alterado."
+      },
+      {
+        "linha": 37,
+        "descricao": "Sem faixas, len(self.faixas) é 0 e proxima() lança ZeroDivisionError. Player([]).proxima() quebra em vez de não fazer nada."
+      }
+    ]
+  }
+}

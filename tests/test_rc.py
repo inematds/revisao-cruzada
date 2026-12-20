@@ -62,7 +62,11 @@ class TestTeto(unittest.TestCase):
                     ("laco:executa", "=== ARQUIVO: x.py ===\nprint(1)\n=== FIM ==="),
                     ("laco:auditor", "ok\nVEREDITO: SEGUIU")])
         with tempfile.TemporaryDirectory() as d:
-            _, res = rc.laco("t", teto=2, p=rc.papeis(), saida=d, chama=ch)
+            _, parado = rc.laco("t", teto=2, p=rc.papeis(), saida=d, chama=ch)
+            self.assertEqual(parado["etapa"], "sem_acordo")
+            self.assertNotIn("laco:executa", [r for _, r in ch.chamadas])
+            ch.chamadas.clear()
+            _, res = rc.laco("t", teto=2, p=rc.papeis(), saida=d, seguir_sem_acordo=True, chama=ch)
             self.assertTrue((pathlib.Path(d) / "obra-laco" / "x.py").exists())
         self.assertEqual(len([r for _, r in ch.chamadas if r.startswith("laco:ataque")]), 2)
         self.assertEqual(res["veredito_auditor"], "SEGUIU")
@@ -177,6 +181,11 @@ class TestChamar(unittest.TestCase):
     def test_modelo_desconhecido(self):
         with self.assertRaises(ValueError):
             rc.chamar("ollama", "x", roda=lambda *a: (0, "", "", False))
+
+    def test_cli_ausente_vira_falha_registrada(self):
+        rc_, out, err, estourou = rc._roda(["nao-existe-cli-xyz"], None, tempfile.gettempdir(), 5)
+        self.assertEqual(rc_, 127)
+        self.assertFalse(estourou)
 
     def test_timeout_real_mata_o_processo(self):
         rc_, _, _, estourou = rc._roda(["sleep", "5"], None, tempfile.gettempdir(), 1)

@@ -1,0 +1,5 @@
+   · idaevolta:A0: claude (claude-opus-5-5) 10.2s, 817 car.
+   · idaevolta:B1: gemini (gemini-4-neon-high) 39.7s, 1126 car.
+   · idaevolta:A1: claude (claude-opus-5-5) 42.0s, 2543 car.
+   · idaevolta:B2: gemini (gemini-4-neon-high) 76.9s, 838 car.
+gravado: resultados/niveis/2-idaevolta/idaevolta.md
