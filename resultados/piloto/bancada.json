@@ -1,0 +1,163 @@
+{
+  "quando": "2026-12-20 16:15",
+  "casos": [
+    "02-frete"
+  ],
+  "placar": {
+    "a": {
+      "achados": 4,
+      "possiveis": 4,
+      "fora": 0,
+      "casos": 1
+    },
+    "b": {
+      "achados": 4,
+      "possiveis": 4,
+      "fora": 1,
+      "casos": 1
+    },
+    "c": {
+      "achados": 4,
+      "possiveis": 4,
+      "fora": 1,
+      "casos": 1
+    },
+    "d": {
+      "achados": 4,
+      "possiveis": 4,
+      "fora": 0,
+      "casos": 1
+    },
+    "e": {
+      "achados": 4,
+      "possiveis": 4,
+      "fora": 1,
+      "casos": 1
+    }
+  },
+  "sobreposicao": {
+    "perdidos_pela_1a": 0,
+    "por_revisor": {
+      "claude2": 0,
+      "codex": 0,
+      "gemini": 0
+    },
+    "so_ele": {
+      "claude2": 0,
+      "codex": 0,
+      "gemini": 0
+    },
+    "ninguem": 0,
+    "detalhe": []
+  },
+  "testes_passam_mas_errado": [
+    {
+      "caso": "02-frete",
+      "erro": "B1",
+      "acharam": [
+        "claude1"
+      ]
+    }
+  ],
+  "falhas": [],
+  "modelos": {
+    "claude": [
+      "claude-opus-5-5"
+    ],
+    "codex": [
+      "gpt-6.3-astra"
+    ],
+    "gemini": [
+      "gemini-4-neon-high"
+    ],
+    "juiz": [
+      "claude-opus-5-5"
+    ]
+  },
+  "tempo_medio_s": {
+    "claude1": 13.7,
+    "claude2": 17.6,
+    "codex": 9.5,
+    "gemini": 112.4
+  },
+  "total_erros_plantados": 4,
+  "por_caso": [
+    {
+      "caso": "02-frete",
+      "erros": [
+        "B1",
+        "B2",
+        "B3",
+        "B4"
+      ],
+      "veredito": {
+        "F1": "B2",
+        "F2": "B4",
+        "F3": "B3",
+        "F4": null,
+        "F5": "B1",
+        "F6": null
+      },
+      "juiz_ok": true,
+      "ok": {
+        "claude1": true,
+        "claude2": true,
+        "codex": true,
+        "gemini": true
+      },
+      "linha_sanidade": {
+        "claude1": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "claude2": [
+          "B4"
+        ],
+        "codex": [
+          "B4"
+        ]
+      },
+      "testes_passam_mas_errado": "B1",
+      "achados": [
+        {
+          "fid": "F1",
+          "papel": "claude1",
+          "linha": 21,
+          "descricao": "O frete grátis vale também no expresso, que deveria sempre cobrar. Como o teste do valor vem antes de olhar 'expresso', calcular_frete(1, '01310-100', 350, expresso=True) devolve 0.00 em vez de 22.50."
+        },
+        {
+          "fid": "F2",
+          "papel": "claude1",
+          "linha": 29,
+          "descricao": "A conta é feita em float (constantes das linhas 4-5) e arredondada com round(), que não usa o arredondamento comercial (Decimal com ROUND_HALF_UP). No caso do enunciado, 2 kg no sudeste com expresso dá (15+3,45)*1,5 = 27,675. Em float isso vale 27,67499..., e o resultado sai 27.67 em vez de 27.68."
+        },
+        {
+          "fid": "F3",
+          "papel": "claude1",
+          "linha": 25,
+          "descricao": "int() corta a fração em vez de arredondar para cima (deveria ser math.ceil). Com 1,2 kg, int(0.2) dá 0 kg extra quando deveria dar 1, e o frete sai 15.00 em vez de 18.45. Com 2,5 kg, int(1.5) dá 1 quando deveria dar 2, e o frete sai 18.45 em vez de 21.90."
+        },
+        {
+          "fid": "F4",
+          "papel": "claude2",
+          "linha": 29,
+          "descricao": "O valor devolvido não fica fixo em 2 casas. Decimal(str(round(total, 2))) segue o texto do float: com 1 kg no sudeste o resultado é Decimal('15.0') e com 3 kg é Decimal('21.9'), quando deveriam ser '15.00' e '21.90'. O que falta é quantize(Decimal('0.01'), ROUND_HALF_UP). Os testes passam mesmo assim porque Decimal compara só o valor numérico ('15.0' == '15.00'), então não pegam o defeito."
+        },
+        {
+          "fid": "F5",
+          "papel": "claude1",
+          "linha": 21,
+          "descricao": "Usa '>' em vez de '>='. Um pedido de exatamente R$ 200,00 deveria ter frete grátis, mas é cobrado: calcular_frete(1, '01310-100', 200) devolve 15.00 em vez de 0.00."
+        },
+        {
+          "fid": "F6",
+          "papel": "codex",
+          "linha": 29,
+          "descricao": "O retorno não garante duas casas decimais. Decimal(str(round(total, 2))) produz Decimal('15.0') em vez de Decimal('15.00') e Decimal('21.9') em vez de Decimal('21.90'). Os testes não detectam isso porque a igualdade entre Decimals ignora zeros finais. É necessário usar quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)."
+        }
+      ]
+    }
+  ]
+}

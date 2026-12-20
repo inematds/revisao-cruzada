@@ -1,8 +1,7 @@
 Mudança: `com_retry`, para reenviar notificações que falham.
 
-O que deve fazer:
-- Executa `tarefa()` até `tentativas` vezes **no total** (com 3, são 3 execuções no máximo). Na primeira que der certo, devolve o resultado.
-- Só tenta de novo em `ErroTemporario`. `ErroPermanente` (ou qualquer outro erro) sobe na hora, sem nova tentativa.
-- Entre uma tentativa e a próxima espera `espera_base * 2^(n-1)` segundos (0,5 s, 1 s, 2 s…), **nunca mais que `ESPERA_MAXIMA`** (8 s).
-- Depois da última tentativa não espera.
-- Se todas falharem, levanta o último `ErroTemporario` (quem chamou precisa saber que falhou).
+Regras do produto:
+- `tentativas` é o número total de execuções de `tarefa()`; devolve o resultado da primeira que der certo.
+- Repete só em `ErroTemporario`; qualquer outro erro sobe direto.
+- Entre execuções, espera `espera_base * 2^(n-1)` segundos (n = número da tentativa que falhou), limitada a `ESPERA_MAXIMA`. Não há espera depois da última execução.
+- Se todas falharem, o último `ErroTemporario` sobe para quem chamou.

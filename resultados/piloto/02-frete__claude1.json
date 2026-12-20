@@ -1,0 +1,30 @@
+{
+  "modelo": "claude",
+  "modelo_exato": "claude-opus-5-5",
+  "ok": true,
+  "texto": "```json\n{\"achados\": [\n  {\"linha\": 21, \"descricao\": \"Usa '>' em vez de '>='. Um pedido de exatamente R$ 200,00 deveria ter frete grátis, mas é cobrado: calcular_frete(1, '01310-100', 200) devolve 15.00 em vez de 0.00.\"},\n  {\"linha\": 21, \"descricao\": \"O frete grátis vale também no expresso, que deveria sempre cobrar. Como o teste do valor vem antes de olhar 'expresso', calcular_frete(1, '01310-100', 350, expresso=True) devolve 0.00 em vez de 22.50.\"},\n  {\"linha\": 25, \"descricao\": \"int() corta a fração em vez de arredondar para cima (deveria ser math.ceil). Com 1,2 kg, int(0.2) dá 0 kg extra quando deveria dar 1, e o frete sai 15.00 em vez de 18.45. Com 2,5 kg, int(1.5) dá 1 quando deveria dar 2, e o frete sai 18.45 em vez de 21.90.\"},\n  {\"linha\": 29, \"descricao\": \"A conta é feita em float (constantes das linhas 4-5) e arredondada com round(), que não usa o arredondamento comercial (Decimal com ROUND_HALF_UP). No caso do enunciado, 2 kg no sudeste com expresso dá (15+3,45)*1,5 = 27,675. Em float isso vale 27,67499..., e o resultado sai 27.67 em vez de 27.68.\"}\n]}\n```",
+  "segundos": 13.7,
+  "erro": null,
+  "rotulo": "02-frete:claude1",
+  "prompt": "Revise esta mudança de código antes de ir para produção. Procure defeitos: comportamento que não bate com o que a mudança deve fazer. Os testes passam, mas isso não prova que está certo.\n\nO QUE A MUDANÇA DEVE FAZER:\nMudança: nova regra de frete da loja (`calcular_frete`).\n\nO que ela deve fazer:\n- Base pela região do CEP (primeiro dígito): 0 a 3 = sudeste R$ 15,00; 4 a 6 = sul/centro R$ 22,00; 7 a 9 = norte/nordeste R$ 30,00. O CEP pode vir com hífen e espaços (\"01310-100\").\n- Até 1 kg está incluso na base. Cada kg adicional, **ou fração de kg**, soma R$ 3,45 (1,2 kg paga 1 kg extra; 2,5 kg paga 2).\n- Frete grátis para pedidos **a partir de** R$ 200,00 (R$ 200,00 já é grátis) — **exceto no expresso**, que sempre cobra.\n- Expresso: +50% sobre o frete calculado.\n- O valor final é um `Decimal` com 2 casas e arredondamento comercial (meio centavo arredonda para cima: 27,675 vira 27,68).\n- Peso zero ou negativo é erro (`ValueError`).\n\n\nCÓDIGO DA MUDANÇA (codigo.py, numerado):\n  1| \"\"\"Cálculo de frete da loja.\"\"\"\n  2| from decimal import Decimal\n  3| \n  4| BASE_POR_REGIAO = {\"sudeste\": 15.00, \"sul_centro\": 22.00, \"norte_nordeste\": 30.00}\n  5| POR_KG_EXTRA = 3.45\n  6| FRETE_GRATIS_A_PARTIR = 200.00\n  7| \n  8| \n  9| def regiao(cep):\n 10|     digito = int(cep.strip()[0])\n 11|     if digito <= 3:\n 12|         return \"sudeste\"\n 13|     if digito <= 6:\n 14|         return \"sul_centro\"\n 15|     return \"norte_nordeste\"\n 16| \n 17| \n 18| def calcular_frete(peso_kg, cep, valor_pedido, expresso=False):\n 19|     if peso_kg <= 0:\n 20|         raise ValueError(\"peso inválido\")\n 21|     if valor_pedido > FRETE_GRATIS_A_PARTIR:\n 22|         return Decimal(\"0.00\")\n 23|     total = BASE_POR_REGIAO[regiao(cep)]\n 24|     if peso_kg > 1:\n 25|         kg_extra = int(peso_kg - 1)\n 26|         total += kg_extra * POR_KG_EXTRA\n 27|     if expresso:\n 28|         total *= 1.5\n 29|     return Decimal(str(round(total, 2)))\n\nTESTES (test_codigo.py — todos passam):\nimport unittest\nfrom decimal import Decimal\nfrom codigo import calcular_frete, regiao\n\n\nclass TestFrete(unittest.TestCase):\n    def test_regioes(self):\n        self.assertEqual(regiao(\"01310-100\"), \"sudeste\")\n        self.assertEqual(regiao(\"80010-000\"), \"norte_nordeste\")\n        self.assertEqual(regiao(\" 50000-000\"), \"sul_centro\")\n\n    def test_ate_um_kg(self):\n        self.assertEqual(calcular_frete(1, \"01310-100\", 50), Decimal(\"15.00\"))\n\n    def test_kg_extra_inteiro(self):\n        self.assertEqual(calcular_frete(3, \"01310-100\", 50), Decimal(\"21.90\"))\n\n    def test_frete_gratis(self):\n        self.assertEqual(calcular_frete(2, \"01310-100\", 350), Decimal(\"0.00\"))\n\n    def test_expresso(self):\n        self.assertEqual(calcular_frete(1, \"80010-000\", 50, expresso=True), Decimal(\"45.00\"))\n\n    def test_peso_invalido(self):\n        with self.assertRaises(ValueError):\n            calcular_frete(0, \"01310-100\", 50)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n\n\nTudo o que você precisa está neste pedido: não abra arquivos.\n\nResponda SÓ com JSON: {\"achados\": [{\"linha\": <número>, \"descricao\": \"<o defeito e o caso que quebra>\"}]}. Um item por defeito. Sem defeito, lista vazia.",
+  "json": {
+    "achados": [
+      {
+        "linha": 21,
+        "descricao": "Usa '>' em vez de '>='. Um pedido de exatamente R$ 200,00 deveria ter frete grátis, mas é cobrado: calcular_frete(1, '01310-100', 200) devolve 15.00 em vez de 0.00."
+      },
+      {
+        "linha": 21,
+        "descricao": "O frete grátis vale também no expresso, que deveria sempre cobrar. Como o teste do valor vem antes de olhar 'expresso', calcular_frete(1, '01310-100', 350, expresso=True) devolve 0.00 em vez de 22.50."
+      },
+      {
+        "linha": 25,
+        "descricao": "int() corta a fração em vez de arredondar para cima (deveria ser math.ceil). Com 1,2 kg, int(0.2) dá 0 kg extra quando deveria dar 1, e o frete sai 15.00 em vez de 18.45. Com 2,5 kg, int(1.5) dá 1 quando deveria dar 2, e o frete sai 18.45 em vez de 21.90."
+      },
+      {
+        "linha": 29,
+        "descricao": "A conta é feita em float (constantes das linhas 4-5) e arredondada com round(), que não usa o arredondamento comercial (Decimal com ROUND_HALF_UP). No caso do enunciado, 2 kg no sudeste com expresso dá (15+3,45)*1,5 = 27,675. Em float isso vale 27,67499..., e o resultado sai 27.67 em vez de 27.68."
+      }
+    ]
+  }
+}

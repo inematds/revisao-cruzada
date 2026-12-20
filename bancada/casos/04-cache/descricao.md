@@ -1,7 +1,7 @@
 Mudança: cache de preços em memória (`CacheTTL`).
 
-O que deve fazer:
-- Cada item vale por `ttl_segundos`. Um item **expira exatamente quando completa** `ttl_segundos` (com ttl 60, aos 60 s já não vale).
-- O cache guarda no máximo `max_itens`. Cheio, ao entrar uma chave nova, sai a chave **usada há mais tempo** (LRU): tanto `set` quanto `get` contam como uso.
-- Regravar uma chave existente atualiza o valor e a validade, sem tirar outra chave.
+Regras do produto:
+- Cada item vale `ttl_segundos` a partir de quando foi gravado; completados os `ttl_segundos`, expirou.
+- No máximo `max_itens`. Cheio, uma chave nova tira a chave usada há mais tempo (LRU); leitura e gravação contam como uso.
+- Regravar uma chave atualiza valor e validade, sem tirar outra chave.
 - `get` de chave ausente ou expirada devolve `padrao`.

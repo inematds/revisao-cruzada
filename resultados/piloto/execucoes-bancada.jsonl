@@ -1,0 +1,5 @@
+{"quando": "2026-12-20T16:16:00", "rotulo": "02-frete:claude1", "modelo": "claude", "modelo_exato": "claude-opus-5-5", "ok": true, "segundos": 13.7, "tam_prompt": 3151, "tam_resposta": 1080, "erro": null}
+{"quando": "2026-12-20T16:16:10", "rotulo": "02-frete:codex", "modelo": "codex", "modelo_exato": "gpt-6.3-astra", "ok": true, "segundos": 9.5, "tam_prompt": 4233, "tam_resposta": 376, "erro": null}
+{"quando": "2026-12-20T16:16:18", "rotulo": "02-frete:claude2", "modelo": "claude", "modelo_exato": "claude-opus-5-5", "ok": true, "segundos": 17.6, "tam_prompt": 4233, "tam_resposta": 454, "erro": null}
+{"quando": "2026-12-20T16:17:52", "rotulo": "02-frete:gemini", "modelo": "gemini", "modelo_exato": "gemini-4-neon-high", "ok": true, "segundos": 112.4, "tam_prompt": 4233, "tam_resposta": 33, "erro": null}
+{"quando": "2026-12-20T16:17:59", "rotulo": "02-frete:juiz", "modelo": "claude", "modelo_exato": "claude-opus-5-5", "ok": true, "segundos": 6.2, "tam_prompt": 4780, "tam_resposta": 72, "erro": null}
