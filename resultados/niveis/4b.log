@@ -1,2 +1,9 @@
    · laco:plano: claude (claude-opus-5-5) 15.5s, 2356 car.
    · laco:ataque1: codex (gpt-6.3-astra) 10.0s, 705 car.
+   · laco:replano1: claude (claude-opus-5-5) 43.8s, 3790 car.
+   · laco:ataque2: codex (gpt-6.3-astra) 9.8s, 865 car.
+   · laco:replano2: claude (claude-opus-5-5) 41.7s, 4168 car.
+   · laco:ataque3: codex (gpt-6.3-astra) 9.6s, 761 car.
+   · laco:executa: claude (claude-opus-5-5) 52.9s, 5188 car.
+   · laco:auditor: gemini (gemini-4-neon-high) 97.0s, 5935 car.
+gravado: resultados/niveis/4b-laco-completo/laco.md
