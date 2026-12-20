@@ -1,5 +1,13 @@
 # Revisão cruzada
 
+[![Revisão cruzada](guia/assets/banner.jpg)](https://inematds.github.io/revisao-cruzada/guia/)
+
+**🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
+
+## 📖 Guia de uso
+
+Guia completo (landing + passo a passo): **https://inematds.github.io/revisao-cruzada/guia/** · Construir do zero: [`PLAYBOOK.md`](PLAYBOOK.md)
+
 ## O que é
 
 Você passa horas com a IA num projeto, ela diz "pronto, todos os testes passaram", e o erro aparece depois, com o cliente. A IA confere mal o próprio trabalho: ela testa o que pensou em testar e não vê o que deixou passar. Este kit gratuito põe **outro modelo**, ou uma **sessão nova** do mesmo modelo, de contexto limpo, para conferir o trabalho pronto. São 4 níveis de envolvimento, do mais leve ao mais completo, e funciona com 3 modelos (Claude, Codex e Gemini) ou com um só. Tudo pela assinatura que você já tem, sem chave de API. E nós medimos o ganho, com números nossos.

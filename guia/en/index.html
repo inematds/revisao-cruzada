@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cross review — another model checks your AI’s work</title>
+<meta name="description" content="Your AI says all the tests passed. Then a bug shows up. Use your existing subscription to run a cross review at one of 4 levels with another model or a fresh session.">
+<meta property="og:title" content="The tests passed. The work could still be wrong.">
+<meta property="og:description" content="Cross review: another model checks your AI’s work. Free at inema.club.">
+<meta property="og:image" content="https://inematds.github.io/revisao-cruzada/guia/assets/banner-en.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/revisao-cruzada/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/revisao-cruzada/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/revisao-cruzada/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* o que é: as duas letras */
+  .gemeas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;max-width:640px}
+  .gemea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .gemea.f{border-color:var(--bad);background:var(--badbg)}
+  .gemea .letra{font:700 4.2rem/1.1 "JetBrains Mono",monospace}
+  .gemea .cod{font:700 1rem "JetBrains Mono",monospace;margin-top:6px}
+  .gemea .rot{font:600 .78rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .gemea.f .rot{color:var(--bad)}
+  .exemplo{display:inline-block;font:700 .72rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em;margin-left:.4em;vertical-align:middle}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan .lbl{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .letras{display:flex;flex-wrap:wrap;gap:3px}
+  .lt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:26px}
+  .lt .c{display:block;width:100%;text-align:center;font:700 1.35rem/1.6 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .25s,border-color .25s,color .25s}
+  .lt .r{font:600 .62rem/1.2 Sora,sans-serif;color:var(--bad);margin-top:4px;min-height:1.6em;text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}
+  .lt.cur .c{border-color:var(--amb)}
+  .lt.ok .c{color:var(--txt)}
+  .lt.imp .c{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .lt.imp .r{opacity:1}
+  .lt.esp .c{border-color:var(--amb);border-style:dashed}
+  .lt.esp .r{opacity:1;color:var(--mut)}
+  .verdade{font:700 1.05rem "JetBrains Mono",monospace;min-height:1.6em;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+  .veredito{margin-top:12px;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif;opacity:0;transition:opacity .3s;border:1px solid var(--line)}
+  .veredito.s{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .veredito.a{border-color:var(--amb);border-style:dashed}
+  .veredito.k{border-color:var(--ok);color:var(--ok)}
+  .scan.fim .verdade,.scan.fim .veredito{opacity:1}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .msgs{display:grid;gap:10px;margin-top:6px}
+  .msg{background:#1f2c33;color:#e9edef;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:.97rem;max-width:30em}
+  .msg u{color:#53bdeb;text-decoration:underline}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+    .gemea .letra{font-size:3.2rem}
+    .lt{min-width:22px}
+    .lt .c{font-size:1.1rem}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+
+  /* cenas (novo-guia.py): base comum; o desenho de cada cena vem do <style> do corpo */
+  .scan [data-at]{opacity:.16;transition:opacity .3s,transform .3s,background .3s,border-color .3s}
+  .scan [data-at].on{opacity:1}
+  .scan .ctl>span{min-width:0}.scan .ctl button{flex:none;min-height:32px}
+  .q-img{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .q-img img{display:block;width:100%;height:100%;object-fit:cover}
+  .cta .btn{text-align:center}.tresv span{color:var(--mut)}.fonte{font-size:.93rem}
+
+/* só as cenas deste guia */
+.rc1-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rc1-box{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);display:flex;flex-direction:column;gap:3px;font-size:.88rem}
+.rc1-box b{font-family:Sora,sans-serif}.rc1-box span{color:var(--mut)}.rc1-box em,.rc1-cmp em,.rc2-b em,.rc3-l em{font-style:normal;font:600 .78rem 'JetBrains Mono',monospace;color:var(--amb-t)}
+.rc1-cmp{margin:12px auto 8px;width:80%;text-align:center;border:1px dashed var(--fill);border-radius:12px;padding:8px;display:flex;justify-content:space-between;gap:8px;font-size:.9rem}
+.rc1-l{font-size:.9rem;margin:6px 0;padding-left:10px;border-left:3px solid var(--line)}
+.rc1-l.ok{border-color:var(--ok)}.rc1-l.so{border-color:var(--fill)}
+.rc2-teto{font:600 .74rem Sora,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.rc2-b{max-width:82%;border-radius:14px;padding:8px 12px;margin:8px 0;background:var(--card);border:1px solid var(--line);font-size:.9rem;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rc2-b.a{margin-right:auto}.rc2-b.b{margin-left:auto}
+.rc2-b i{font:700 .72rem Sora,sans-serif;font-style:normal;border-radius:999px;padding:.15em .6em}
+.rc2-b i.x{background:var(--badbg);color:var(--bad);border:1px solid var(--bad)}.rc2-b i.v{color:var(--ok);border:1px solid var(--ok)}
+.rc2-fim{text-align:center;font:700 .9rem Sora,sans-serif;margin-top:10px}
+.rc3-trilho{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;margin:8px 0 16px}
+.rc3-no{font:800 .9rem Sora,sans-serif;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+.rc3-pac{flex:1;text-align:center;font-size:.8rem;border:1px dashed var(--fill);border-radius:999px;padding:4px 8px}
+.scan .rc3-pac[data-at]{transform:translateX(-30%)}.scan .rc3-pac[data-at].on{transform:none}
+.rc3-l{font-size:.9rem;margin:6px 0;display:flex;justify-content:space-between;gap:8px}
+.rc3-av{margin-top:12px;font-size:.85rem;border-left:3px solid var(--bad);padding-left:10px;color:var(--txt)}
+.rc4-ets{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:e}
+.rc4-ets li{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--card);font-size:.86rem}
+.rc4-ets li b{font-family:Sora,sans-serif}.rc4-ets li span{color:var(--mut);text-align:right}
+.rc4-ets li.pare{border-color:var(--bad);background:var(--badbg)}.rc4-ets li.pare b{color:var(--bad)}
+.rc4-achado{margin-top:10px;font-size:.86rem;border:1px solid var(--fill);border-radius:10px;padding:8px 10px}
+.scan [data-at].cur{border-color:var(--fill)}
+</style>
+</head>
+<body>
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="logo" href="#top">🔍 Cross review</a>
+    <span class="sep" aria-hidden="true">|</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Sections"><a href="#jeitos">4 levels</a><a href="#importantes">Questions</a><a href="#comecar">In practice</a><a href="#prova">Measured</a></nav>
+  <span class="lang" aria-label="Language"><a href="../">PT</a><a class="on" aria-current="true" href="./">EN</a><a href="../es/">ES</a></span>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="h-top">
+<h1>
+<span class="marcao"><span class="nm">Cross review</span> <span class="esp">a second opinion for your AI</span></span><span class="vh">: </span>
+<span class="manchete"><span class="l">The tests passed.</span> <span class="l">It could still be wrong.</span> <span class="l"><em>Another model checks.</em></span></span>
+</h1>
+<p class="lead">The AI says, "All done. Every test passed." Then the customer runs into a bug. The AI that did the work misses bugs it never thought to test for. With cross review, another model or a fresh session with the same model checks the work first. It has 4 levels and uses the subscription you already have.</p>
+</div>
+<figure class="f2"><img alt="Cross review banner: the tests passed, and another model checks the work" height="788" src="../assets/banner-en.jpg" width="1400"/></figure>
+<div class="h-bot">
+<div class="cta">
+<a class="btn" href="#comecar">Copy the prompt and get started</a>
+<a class="btn ghost" href="#prova">See what we measured</a>
+</div>
+<ul class="fatos">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Free with the subscription you already have. No API key needed for pay-as-you-go access.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Works with Claude, Codex, and Gemini, or with just one model.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Claude alone found all 44 bugs we planted. It found 1 of the 5 real bugs we hadn’t planted. With Codex reviewing, the count went up to 5. This was a small sample.</span></li>
+</ul>
+</div>
+<figure class="f1"><img alt="Two laptops facing each other and a magnifying glass over a line highlighted in red" height="733" src="../assets/hero.jpg" width="1100"/></figure>
+</div></header>
+
+<main>
+
+<section id="resumo"><div class="wrap"><div class="col">
+<p class="kicker">In one sentence</p>
+<p class="frase"><strong>You want a second pair of eyes to catch the mistake your AI missed before the work reaches the client.</strong> This free kit offers four levels of review:</p>
+<ul class="tres-j">
+<li>Ask: another model does the same task without seeing your work, and a fresh session compares the results;</li>
+<li>Back and forth: one model answers and the other critiques it until they agree or reach the round limit;</li>
+<li>Hand off: you give the other model one part of the task, such as running the tests;</li>
+<li>Loop: one model makes a plan, another challenges it, one carries it out, and a third checks the result.</li>
+</ul>
+<p class="mut">It works with three models (Claude, Codex, and Gemini) or with just one. It all runs through the subscriptions you already use.</p>
+<h2 style="margin-top:44px">What is cross review?</h2>
+<p class="sub">After hours in the same conversation, the AI runs the tests it thought of and misses what it overlooked. In cross review, another model or a fresh session checks the work. A fresh session starts from scratch and has seen none of the earlier conversation. Codex is OpenAI’s coding AI. Gemini is Google’s coding AI, and it runs in Antigravity.</p>
+<p class="analogia"><b>Like in everyday life:</b> It’s easy to miss typos in your own writing. Someone reading it for the first time can spot them in minutes.</p>
+</div></div></section>
+
+<section id="quem"><div class="wrap">
+<p class="kicker">Who it is for</p>
+<h2>It’s for you if…</h2>
+<div class="publicos">
+<article class="pub"><img alt="Programmer in a home office with code on a screen behind them" class="quem-img" height="507" loading="lazy" src="../assets/quem-solo.jpg" width="760"/>
+<h3>You build on your own with AI</h3>
+<p>You ask, the AI does the work, and it says it ran the tests. Then you send it to the client. No one else reviews it first.</p>
+<p class="usa">Use: Ask and Back-and-forth</p></article>
+<article class="pub"><img alt="Digital product creator with her laptop open" class="quem-img" height="507" loading="lazy" src="../assets/quem-um.jpg" width="760"/>
+<h3>You have only one subscription</h3>
+<p>Maybe it’s Claude, Codex, or Gemini. Start a fresh session with the same model for each role. Each session has its own conversation.</p>
+<p class="usa">Use: any level with one model</p></article>
+<article class="pub"><img alt="Technical lead in a team meeting room with a board behind them" class="quem-img" height="507" loading="lazy" src="../assets/quem-equipe.jpg" width="760"/>
+<h3>You’re handling a big task</h3>
+<p>The change affects several parts of the project. You want someone to challenge the plan before you start and an independent reviewer to check the work at the end.</p>
+<p class="usa">Use: the Loop</p></article>
+</div>
+</div></section>
+
+<section id="passos"><div class="wrap">
+<figure class="largo topo-sec"><img alt="Cross review levels: a blind second opinion, a debate with a limit, a partial handoff, a loop with an auditor, and a single-model review, all measured with numbers" height="788" loading="lazy" src="../assets/banner-grade-en.jpg" width="1400"/></figure>
+<hr class="risco"/>
+<p class="kicker">How it works</p>
+<h2>How cross review works in 5 steps</h2>
+<p class="sub">You handle the first and last steps. In between, the kit calls the models and records everything.</p>
+<div class="passos">
+<article class="passo">
+<header><span class="n">1</span><h3>You finish the work and choose a review level</h3></header>
+<div class="quem"><span class="tag">You</span><p>The AI says it's done. You choose how much to check: a quick question, a debate, a partial handoff, or the full loop.</p></div>
+<p class="porque"><span>Why</span> Some jobs only need a quick check. A blind second opinion takes 3 calls. The full loop takes 8.</p>
+</article>
+<article class="passo">
+<header><span class="n">2</span><h3>The kit builds the prompt and calls the other model</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>It puts your file in the prompt. Each role gets a fresh session in an empty folder, using that tool's subscription.</p></div>
+<p class="porque"><span>Why</span> A fresh session keeps earlier conversations from influencing the review. The model sees only what's in the prompt.</p>
+</article>
+<article class="passo">
+<header><span class="n">3</span><h3>The other model checks the work and shows its evidence</h3></header>
+<div class="quem"><span class="tag">The AI</span><p>It explains what it found and points to the passage, the line, and the input that causes the failure. In a debate, it ends with “agree” or “disagree.”</p></div>
+<p class="porque"><span>Why</span> Evidence lets you check each model's claims for yourself.</p>
+</article>
+<article class="passo">
+<header><span class="n">4</span><h3>The kit stops when the models agree or hit the limit</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>In the debate and the loop, it reads the reply after each round. If the models reach the limit (3 rounds by default) without agreeing, it stops and tells you.</p></div>
+<p class="porque"><span>Why</span> Every call counts toward your subscription usage. An endless debate wastes calls.</p>
+</article>
+<article class="passo">
+<header><span class="n">5</span><h3>You see where they disagree and make the call</h3></header>
+<div class="quem"><span class="tag">You</span><p>The kit saves the whole conversation. You check the evidence and decide what goes into the project.</p></div>
+<p class="porque"><span>Why</span> The models only send back text. You decide what changes to make to your project.</p>
+</article>
+</div>
+</div></section>
+
+<section id="jeitos"><div class="wrap">
+<p class="kicker">The 4 levels</p>
+<h2>From simplest to most thorough</h2>
+<p class="sub">Each animation replays a real demo of the kit from December 20, 2026. The example is a small function that splits a restaurant bill without losing a cent. The times shown were measured during the demo.</p>
+<div class="jeitos-l">
+
+<article class="jeito-l">
+<div class="scan rc1" data-cena="5"><div class="ctl"><span>Ask: two independent answers</span><button data-btn="" type="button">Pause</button></div>
+<div class="rc1-cols">
+<div class="rc1-box" data-at="1"><b>Claude</b><span>does the task</span><em>21.5 s</em></div>
+<div class="rc1-box" data-at="2"><b>Codex</b><span>does the same task without seeing Claude’s answer</span><em>16.3 s</em></div>
+</div>
+<div class="rc1-cmp" data-at="3"><b>A fresh session compares the answers</b><em>27.5 s</em></div>
+<p class="rc1-l ok" data-at="4">Both agree that the function breaks the rule.</p>
+<p class="rc1-l so" data-at="5">Only one noticed that the error grows as more people split the bill.</p>
+</div>
+<div class="jl-txt">
+<p class="num">Level 1</p>
+<h3>Ask</h3>
+<p class="bom">For a quick second opinion.</p>
+<p>The other model does the same task without seeing your answer. Then a fresh session compares the two answers and points out where they agree, where they disagree, and what only one caught.</p>
+<p class="analogia"><b>Like in everyday life:</b> ask two doctors for a diagnosis without telling the second what the first said.</p>
+<ul class="chips"><li>3 calls</li><li>65 s in the demo</li></ul>
+</div>
+</article>
+
+<article class="jeito-l">
+<div class="scan rc2" data-cena="5"><div class="ctl"><span>Back and forth: Claude × Gemini</span><button data-btn="" type="button">Pause</button></div>
+<div class="rc2-teto" data-at="1">Up to 3 rounds</div>
+<p class="rc2-b a" data-at="1">Claude answers <em>10 s</em></p>
+<p class="rc2-b b" data-at="2">Gemini critiques <i class="x">DISAGREE</i> <em>40 s</em></p>
+<p class="rc2-b a" data-at="3">Claude revises <em>42 s</em></p>
+<p class="rc2-b b" data-at="4">Gemini checks <i class="v">AGREE</i> <em>77 s</em></p>
+<p class="rc2-fim" data-at="5">They agree in round 2 of 3.</p>
+</div>
+<div class="jl-txt">
+<p class="num">Level 2</p>
+<h3>Back and forth</h3>
+<p class="bom">For an answer both models need to agree on.</p>
+<p>One model answers. The other critiques the answer and ends with “agree” or “disagree.” The first model then revises its answer. If they reach the round limit without agreeing, the kit stops and shows both positions. With a limit of 1 round, the kit stopped without agreement on this same task.</p>
+<p class="analogia"><b>Like in everyday life:</b> two lawyers review a contract and have a deadline to agree on the terms.</p>
+<ul class="chips"><li>4 calls</li><li>169 s in the demo</li></ul>
+</div>
+</article>
+
+<article class="jeito-l">
+<div class="scan rc3" data-cena="4"><div class="ctl"><span>Hand off: Codex gets the tests</span><button data-btn="" type="button">Pause</button></div>
+<div class="rc3-trilho">
+<span class="rc3-no">Claude</span>
+<span class="rc3-pac" data-at="1">Write the tests</span>
+<span class="rc3-no">Codex</span>
+</div>
+<p class="rc3-l" data-at="2">Codex writes the tests <em>32.5 s</em></p>
+<p class="rc3-l" data-at="3">Claude checks the tests before use <em>38.4 s</em></p>
+<p class="rc3-av" data-at="4">Claude said it “ran” the code, but the kit gives the models no tools. Look for proof that the code ran.</p>
+</div>
+<div class="jl-txt">
+<p class="num">Level 3</p>
+<h3>Hand off</h3>
+<p class="bom">For a part another model does well.</p>
+<p>You give part of the task to another model and bring back the result. If you turn on the check, the first model reviews the result before you use it.</p>
+<p class="analogia"><b>Like in everyday life:</b> a builder puts up a wall, calls an electrician to run the wiring, and then checks that the outlet is in the right place.</p>
+<ul class="chips"><li>2 calls</li><li>71 s in the demo</li></ul>
+</div>
+</article>
+
+<article class="jeito-l">
+<div class="scan rc4" data-cena="6"><div class="ctl"><span>Loop: make a plan, challenge it, carry it out, audit the work</span><button data-btn="" type="button">Pause</button></div>
+<ol class="rc4-ets">
+<li data-at="1"><b>Make a plan</b><span>Claude</span></li>
+<li data-at="2"><b>Challenge the plan</b><span>Codex disagrees 3 times</span></li>
+<li data-at="3" class="pare"><b>Round limit reached</b><span>The kit stops before carrying out the plan</span></li>
+<li data-at="4"><b>2nd run: carry out the plan without agreement</b><span>Claude, 53 s</span></li>
+<li data-at="5"><b>Audit in a fresh session</b><span>Gemini, 97 s</span></li>
+</ol>
+<p class="rc4-achado" data-at="6">The auditor found a bug. For R$0.15, the test expects R$0.16 and the function returns R$0.17. The test only passed because none of its cases worked out to a half-cent.</p>
+</div>
+<div class="jl-txt">
+<p class="num">Level 4</p>
+<h3>Loop</h3>
+<p class="bom">For a large task that needs a plan.</p>
+<p>One model makes a plan. Another challenges it until they agree or reach the round limit. The first model carries out the plan, and a third model checks the finished work against it in a fresh session. In the demo, Codex disagreed in all 3 rounds, so the kit stopped as intended. We ran it again and continued without agreement to show the full loop. The auditor found a bug, and we confirmed it by running the code.</p>
+<p class="analogia"><b>Like in everyday life:</b> an engineer reviews the house plans before construction begins. Afterward, an inspector who wasn’t involved in the work checks the finished house.</p>
+<ul class="chips"><li>8 calls in the full loop</li><li>280 s in the full loop</li></ul>
+</div>
+</article>
+
+</div>
+<div class="tabela-wrap">
+<table class="tabela">
+<thead><tr><th></th><th>Ask</th><th>Back and forth</th><th>Hand off</th><th>Loop</th></tr></thead>
+<tbody>
+<tr><th>When to use it</th><td>quick second opinion</td><td>answer both models need to agree on</td><td>part another model does well</td><td>large task that needs a plan</td></tr>
+<tr><th>Models in the demo</th><td>Claude and Codex</td><td>Claude and Gemini</td><td>Claude and Codex</td><td>Claude, Codex, and Gemini</td></tr>
+<tr><th>Calls</th><td>3</td><td>4</td><td>2</td><td>8 (full loop)</td></tr>
+<tr><th>Time in the demo</th><td>65 s</td><td>169 s</td><td>71 s</td><td>280 s (full loop)</td></tr>
+<tr><th>Works with one model</th><td>yes (shown in the demo)</td><td>yes</td><td>yes</td><td>yes</td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section id="importantes"><div class="wrap">
+<p class="kicker">Important questions</p>
+<h2>Four questions to ask before trusting the results</h2>
+
+<div class="questao">
+<h3 class="q-tit"><span>1</span>The tests passed. Does that mean the code is right?</h3>
+<p class="sub">Sometimes bugs still slip through. Tests check what their authors thought to check. We saw this twice in the code changes we used for our evaluation.</p>
+<figure class="q-img"><img alt="Screenshot showing all 5 tests passing even though 'loja—central' becomes 'lojacentral' (screen in Portuguese)" height="618" loading="lazy" src="../assets/tela-01-testes-passaram.jpg" width="1100"/></figure>
+<div class="duas">
+<div class="bloco">
+<h3>The bug Claude caught on its own</h3>
+<p>We planted a bug that charged shipping on an order of exactly R$200.00. The rule said shipping should be free. All 6 tests passed. Claude caught the bug on its 1st pass.</p>
+</div>
+<div class="bloco">
+<h3>The bug only the reviewer caught</h3>
+<p>This bug was already there. The function that turns a name into a page address passed all 5 tests, but "loja—central" became "lojacentral." The rule said to replace the em dash with a hyphen. Only Codex caught it.</p>
+</div>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> your driving test covers what the examiner asks you to do. The road tests the rest.</p>
+</div>
+
+<div class="questao">
+<h3 class="q-tit"><span>2</span>If Claude found everything on its own, why use another model?</h3>
+<p class="sub">We planted 44 bugs across 12 code changes (31 in round 1 and 13 in the harder round 2). Claude found them all on its own. The second reviewer helped with bugs that were already there.</p>
+<figure class="q-img"><img alt="Screenshot showing bugs outside the planted list. Claude found 1 of 5 on its 1st pass and 3 of 5 in a fresh session. Codex found 5 of 5 and Gemini found 3 of 5. (screen in Portuguese)" height="618" loading="lazy" src="../assets/tela-11-placar-extras.jpg" width="1100"/></figure>
+<div class="duas">
+<div class="bloco">
+<h3>What the review added</h3>
+<p>There were 5 bugs beyond the ones we planted. Each broke a written rule and had an input that showed the failure. Claude found 1 on its 1st pass. Codex found 5 of 5 as the reviewer. A fresh Claude session found 3 of 5. Gemini found 3 of 5.</p>
+<p class="medido">Only Codex caught one of those bugs. It also caught every bug the fresh Claude session or Gemini found.</p>
+</div>
+<div class="bloco">
+<h3>How to read these numbers</h3>
+<p>The reviewers saw Claude’s list and reported only the bugs it missed. They started with more information than Claude had on its first pass. After the round, we picked the 5 bugs using the criteria written in the kit. The sample is small, so treat the results as a clue.</p>
+</div>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> someone gets every question right on the test you wrote. A question nobody thought to ask might reveal a gap.</p>
+</div>
+
+<div class="questao">
+<h3 class="q-tit"><span>3</span>I only have one model. Will that work?</h3>
+<p class="sub">Yes. Start a fresh session with the same model for each role. Each session has its own conversation. In our evaluation, a fresh Claude session brought the total from 1 to 3 of 5 bugs. Codex found 5 of 5 as the reviewer.</p>
+<figure class="q-img"><img alt="Screenshot showing three fresh sessions with the same model and how long each took (screen in Portuguese)" height="310" loading="lazy" src="../assets/tela-08-um-modelo-so.jpg" width="1100"/></figure>
+<p class="analogia"><b>Like in everyday life:</b> you ask a teammate who missed the meeting to review the work.</p>
+</div>
+
+<div class="questao">
+<h3 class="q-tit"><span>4</span>What if they agree and both get it wrong, or never agree at all?</h3>
+<p class="sub">Agreement alone proves little. In one demo, Claude said it had "run" the inputs even though it had no way to run them. The method asks for evidence you can check. That means the code snippet, the line number, and the input that causes the failure. If the models keep disagreeing, the round limit stops the process and lets you know.</p>
+<figure class="q-img"><img alt="Screenshot showing the round limit stopping the back-and-forth and the loop, with a notice (screen in Portuguese)" height="618" loading="lazy" src="../assets/tela-05-teto.jpg" width="1100"/></figure>
+<div class="duas">
+<div class="bloco">
+<h3>When they agree</h3>
+<p>Check the evidence for each finding before changing your project. Two models can make the same mistake.</p>
+</div>
+<div class="bloco">
+<h3>When they disagree</h3>
+<p>In the demo loop, Codex disagreed with the plan 3 times, and the kit stopped before carrying it out. You see both positions and decide.</p>
+</div>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> even when two witnesses tell the same story, you still want to see the footage.</p>
+</div>
+</div></section>
+
+<section id="precisa"><div class="wrap">
+<p class="kicker">Before you install</p>
+<h2>What you need and what the kit can’t promise</h2>
+<div class="duas">
+<div class="bloco">
+<h3>You need</h3>
+<ul class="lista sim">
+<li><div><strong>At least one of these, signed in with your subscription: Claude Code, Codex, or Antigravity.</strong><span>These AI tools work on your computer and always ask for permission. Tested on December 20, 2026 with Claude Code 2.1.353, Codex 0.179.0, and Antigravity 1.6.1.</span></div></li>
+<li><div><strong>Python 3.10 or later.</strong><span>The kit is written in Python. If you don’t have it, your AI can install it with your permission.</span></div></li>
+<li><div><strong>A little patience with Gemini.</strong><span>Gemini took about 100 seconds per call. Claude, Codex, and the new session took 8 to 15 seconds per call.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>The kit can’t promise</h3>
+<ul class="lista">
+<li><div><strong>To catch every mistake.</strong><span>It gives your work a second look. If both reviewers overlook something, it slips through.</span></div></li>
+<li><div><strong>That agreement means the reviewers are right.</strong><span>Each finding needs evidence, even when both reviewers agree.</span></div></li>
+<li><div><strong>The same results on your code.</strong><span>We tested a small sample of short pieces of code using written rules.</span></div></li>
+<li><div><strong>To leave your usage allowance untouched.</strong><span>Every call counts toward your subscription’s usage limit. The kit caps the number of rounds to keep usage in check.</span></div></li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section id="comecar"><div class="wrap"><div class="col">
+<p class="kicker">In practice</p>
+<h2>To get started, paste this prompt into your AI</h2>
+<ol class="tres">
+<li><p>Open Claude Code, Codex, or Antigravity in your project folder.</p></li>
+<li><p>Paste the prompt. The AI checks which tools you have and tells you in plain language which level fits the work you just did.</p></li>
+<li><p>Say yes. The AI runs just one level and shows you the evidence for each finding.</p></li>
+</ol>
+<div class="pedido">
+<div class="pedido-barra">
+<p>This prompt is for the AI. All you need to do is copy it.</p>
+<button class="btn" id="copiar" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="copiarTxt">Copy the prompt</span></button>
+</div>
+<pre id="pedidoTxt">Read the https://github.com/inematds/revisao-cruzada repository, including the README, resultados/RESUMO.md, and the skill in .claude/skills/revisao-cruzada. Check which of these tools I’m signed in to with a subscription: Claude Code (claude), Codex (codex), and Antigravity (agy). Don’t install anything or use an API key. Look at my project and tell me in plain language which of the 4 cross review levels (ask, back-and-forth, handoff, loop) fits the work I just did, who would take each role, and how long it should take. If I only have one model, show me how to do it with fresh sessions of that model. Wait for me to say yes before you change, install, or run anything. Once I say yes, run just one level and show me the evidence: the snippet, the line, and the input that causes it to fail.</pre>
+</div>
+<span aria-live="polite" class="vh" id="aviso" role="status"></span>
+<div class="cartoes3">
+<div class="bloco"><h3>Just want to see how it works?</h3><p class="mut">Read the <a href="https://github.com/inematds/revisao-cruzada/blob/main/resultados/RESUMO.md" target="_blank" rel="noopener">results summary</a> (in Portuguese) to see who found what, how long it took, and what to keep in mind.</p></div>
+<div class="bloco"><h3>Where can I download it?</h3><p class="mut">The kit comes without an installer. You’ll find the script, the skill, and the results in the repository at <a href="https://github.com/inematds/revisao-cruzada" target="_blank" rel="noopener">github.com/inematds/revisao-cruzada</a>.</p></div>
+<div class="bloco"><h3>Are you technical?</h3><p class="mut">You’ll find the commands and files in the <a href="https://github.com/inematds/revisao-cruzada/blob/main/README.en.md" target="_blank" rel="noopener">README</a>. See the <a href="https://github.com/inematds/revisao-cruzada/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">playbook</a> to build it from scratch.</p></div>
+</div>
+</div></div></section>
+
+<section id="video" data-gv-secao hidden><div class="wrap">
+<p class="kicker">Videos</p>
+<h2>See the project in action</h2>
+
+<!-- VIDEO: entra o explicavideo do projeto quando publicado -->
+
+
+<!-- VIDEOS:INICIO (gerado por guia-videos; não editar à mão) -->
+
+
+<!-- VIDEOS:FIM -->
+</div></section>
+
+
+
+<section id="prova"><div class="wrap">
+<p class="kicker">Measured</p>
+<h2>What we measured on December 20, 2026</h2>
+<div class="numeros">
+<div class="numero"><b>31/31 and 13/13</b><span>planted bugs Claude found on its own in a single pass in each of the two rounds. The second reviewer found no additional bugs in those rounds.</span></div>
+<div class="numero"><b>1 → 5 out of 5</b><span>real bugs we didn’t plant. Claude found 1 on its 1st pass. With Codex reviewing Claude’s list, the total rose to 5.</span></div>
+<div class="numero"><b>3 out of 5</b><span>real bugs found when a fresh Claude session reviewed the list. Gemini’s review also found 3.</span></div>
+<div class="numero"><b>8 s · 100 s</b><span>average time per call for Codex and Gemini, respectively. Claude took 11 s, and the fresh Claude session took 15 s.</span></div>
+</div>
+<p class="sub fonte">Source: the kit’s measurement summary and list of real bugs. We used Claude claude-opus-5-5, Codex gpt-6.3-astra, and Gemini gemini-4-neon-high, all through subscriptions. The sample was small: 12 changes, 44 planted bugs, 5 extra bugs, and one round per reviewer. The reviewers saw Claude’s list.</p>
+</div></section>
+
+<section id="perguntas"><div class="wrap"><div class="col">
+<p class="kicker">Questions</p>
+<h2>Questions before you start</h2>
+<div class="faq">
+<details><summary>Do I need to know how to code?</summary><p>Not to get started. Paste the prompt and your AI does the rest. It asks for your approval before it runs. Knowing the project you’re building helps you make sense of the results.</p></details>
+<details><summary>Does it cost anything?</summary><p>The kit is free and open. Each call uses the subscription you already pay for (Claude, ChatGPT for Codex, or Google for Gemini). No API key is needed.</p></details>
+<details><summary>Which level should I start with?</summary><p>Start with Ask. In the demo, it took 3 calls and about a minute. If the models need to agree, switch to Back-and-forth. For a bigger task, use Loop.</p></details>
+<details><summary>Can the other model change my project?</summary><p>No. The models return text and have no permission to edit your project. In Loop, the kit saves the returned code in a separate output folder. You decide what to use.</p></details>
+<details><summary>Which reviewer found the most issues?</summary><p>In our sample, Codex added 4 real bugs to Claude’s list. It was the only reviewer to spot one of them. A fresh Claude session and Gemini added 2 each. This was a single round on a short piece of code.</p></details>
+<details><summary>Does it work with a different AI?</summary><p>The kit runs three tools from the command line: Claude Code, Codex, and Antigravity. You can use any of them on its own. The kit opens fresh sessions with that tool.</p></details>
+</div>
+</div></div></section>
+
+<section class="fecho"><div class="wrap">
+<h2>How many times has your AI said "all tests passed" only for a bug to show up later?</h2>
+<p>The Cross review kit is free to use online at inema.club.</p>
+<div class="cta"><a class="btn" href="#comecar">Copy the prompt and get started</a></div>
+<p class="tresv"><a href="https://github.com/inematds/revisao-cruzada/blob/main/resultados/RESUMO.md" target="_blank" rel="noopener">Results summary</a><a href="https://github.com/inematds/revisao-cruzada/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">Build from scratch (playbook)</a><a href="https://github.com/inematds/revisao-cruzada" target="_blank" rel="noopener">The kit on GitHub</a></p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Footer">
+    <span>Cross review · an INEMA kit</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/revisao-cruzada" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Light theme</button>
+</div></footer>
+<script>
+var T={"temaClaro": "Light theme", "temaEscuro": "Dark theme", "copiado": "Copied", "avisoCopiado": "Prompt copied.", "selecione": "Select the text and copy", "pausar": "Pause", "repetir": "Replay"};
+(function(){
+  var K='revisao-cruzada-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);
+    }else{ falhou(); }
+  });
+})();
+
+/* Um loop rAF só, parado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, FIM=3500;
+  var cenas=[].slice.call(document.querySelectorAll('[data-cena]')).map(function(el){
+    var n=+el.getAttribute('data-cena'),passo=+(el.getAttribute('data-ms')||700),btn=el.querySelector('[data-btn]');
+    var s={el:el,passo:passo,total:n*passo+FIM,t:0,vis:false,play:!reduz,btn:btn,its:[].slice.call(el.querySelectorAll('[data-at]'))};
+    btn.onclick=function(){if(s.t>=s.total-1){s.t=0;s.play=true}else s.play=!s.play;btn.textContent=s.play?T.pausar:T.repetir;kick()};
+    if(reduz){s.t=s.total-1;btn.textContent=T.repetir}
+    desenha(s);return s});
+  function desenha(s){var k=Math.floor(s.t/s.passo);s.its.forEach(function(e){var a=+e.getAttribute('data-at');e.classList.toggle('on',k>=a);e.classList.toggle('cur',k===a)})}
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){cenas.forEach(function(s){if(s.el===e.target)s.vis=e.isIntersecting})});kick()},{threshold:.2}):null;
+  cenas.forEach(function(s){if(io)io.observe(s.el);else s.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&cenas.some(function(s){return s.vis&&s.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult),algum=false;ult=now;cenas.forEach(function(s){if(!s.vis||!s.play)return;algum=true;s.t+=dt;if(s.t>=s.total){if(reduz){s.t=s.total-1;s.play=false;s.btn.textContent=T.repetir}else s.t=0}desenha(s)});if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>
