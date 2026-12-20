@@ -1,0 +1,13 @@
+{
+  "caso": "01-paginacao",
+  "erros": [
+    {"id": "B1", "linha": 10, "descricao": "total_paginas usa divisão inteira (//): 41 itens em páginas de 20 dão 2 páginas em vez de 3; a última página incompleta some.",
+     "repro": "assert m.paginar(list(range(41)), 1, 20)['total_paginas'] == 3"},
+    {"id": "B2", "linha": 19, "descricao": "tem_proxima usa <= : na última página diz que existe próxima.",
+     "repro": "assert m.paginar(list(range(40)), 2, 20)['tem_proxima'] is False"},
+    {"id": "B3", "linha": 11, "descricao": "pagina menor que 1 não é recusada: pagina 0 gera início negativo e devolve itens do fim da lista em vez de ValueError.",
+     "repro": "try:\n    m.paginar(list(range(40)), 0, 20)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError('aceitou pagina 0')"},
+    {"id": "B4", "linha": 7, "descricao": "LIMITE_POR_PAGINA nunca é aplicado: por_pagina=500 devolve 500 itens em vez de limitar a 100.",
+     "repro": "assert len(m.paginar(list(range(300)), 1, 500)['itens']) == 100"}
+  ]
+}

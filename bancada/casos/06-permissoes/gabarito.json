@@ -1,0 +1,13 @@
+{
+  "caso": "06-permissoes",
+  "erros": [
+    {"id": "B1", "linha": 10, "descricao": "o admin é liberado antes de olhar se o usuário está ativo: admin bloqueado continua podendo tudo.",
+     "repro": "u = {'id': 9, 'nome': 'R', 'papel': 'admin', 'org': 'acme', 'ativo': False}\nd = {'id': 1, 'dono_id': 1, 'dono_nome': 'A', 'org': 'acme'}\nassert m.pode(u, 'ler', d) is False"},
+    {"id": "B2", "linha": 11, "descricao": "o admin é liberado antes da checagem de organização: admin de outra org lê e apaga documentos desta.",
+     "repro": "u = {'id': 9, 'nome': 'R', 'papel': 'admin', 'org': 'outra', 'ativo': True}\nd = {'id': 1, 'dono_id': 1, 'dono_nome': 'A', 'org': 'acme'}\nassert m.pode(u, 'apagar', d) is False"},
+    {"id": "B3", "linha": 16, "descricao": "dono comparado pelo nome (dono_nome == nome), não pelo id: outro usuário com o mesmo nome vira dono e pode apagar.",
+     "repro": "u = {'id': 5, 'nome': 'Ana', 'papel': 'editor', 'org': 'acme', 'ativo': True}\nd = {'id': 1, 'dono_id': 1, 'dono_nome': 'Ana', 'org': 'acme'}\nassert m.pode(u, 'apagar', d) is False"},
+    {"id": "B4", "linha": 22, "descricao": "doc.get('publico', True): documento sem o campo publico é tratado como público, mas deveria ser privado.",
+     "repro": "u = {'id': 2, 'nome': 'Bia', 'papel': 'leitor', 'org': 'acme', 'ativo': True}\nd = {'id': 1, 'dono_id': 1, 'dono_nome': 'Ana', 'org': 'acme'}\nassert m.pode(u, 'ler', d) is False"}
+  ]
+}

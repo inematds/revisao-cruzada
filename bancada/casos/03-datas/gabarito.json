@@ -1,0 +1,13 @@
+{
+  "caso": "03-datas",
+  "erros": [
+    {"id": "B1", "linha": 10, "descricao": "o texto não passa por strip(): data com espaço antes ou depois (' 15/03/2026') é recusada com ValueError.",
+     "repro": "assert m.ler_data(' 15/03/2026 ') == m.date(2026, 3, 15)"},
+    {"id": "B2", "linha": 19, "descricao": "ano de 2 dígitos soma 1900: '05/03/26' vira 1926 em vez de 2026.",
+     "repro": "assert m.ler_data('05/03/26').year == 2026"},
+    {"id": "B3", "linha": 23, "descricao": "data impossível (31/04) devolve None em vez de levantar ValueError: o except engole o erro.",
+     "repro": "try:\n    r = m.ler_data('31/04/2026')\nexcept ValueError:\n    r = 'ok'\nassert r == 'ok', 'devolveu %r' % (r,)"},
+    {"id": "B4", "linha": 30, "descricao": "a contagem começa em `inicio` e para antes de `fim` : conta o dia inicial e não conta o final. De sábado 19/12 a segunda 21/12 dá 0 em vez de 1; de sexta a segunda conta a sexta e esquece a segunda.",
+     "repro": "assert m.dias_uteis_entre(m.date(2026, 12, 19), m.date(2026, 12, 21)) == 1"}
+  ]
+}

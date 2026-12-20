@@ -1,0 +1,14 @@
+{
+  "caso": "02-frete",
+  "testes_passam_mas_errado": "B1",
+  "erros": [
+    {"id": "B1", "linha": 21, "descricao": "frete grátis usa > em vez de >=: pedido de exatamente R$ 200,00 paga frete. Os 6 testes passam porque o teste de frete grátis usa R$ 350.",
+     "repro": "assert m.calcular_frete(2, '01310-100', 200) == m.Decimal('0.00')"},
+    {"id": "B2", "linha": 21, "descricao": "frete grátis é aplicado antes de olhar o expresso: pedido acima de R$ 200 no expresso sai de graça, mas expresso sempre cobra.",
+     "repro": "assert m.calcular_frete(1, '01310-100', 350, expresso=True) > 0"},
+    {"id": "B3", "linha": 25, "descricao": "kg extra usa int() (arredonda para baixo): 1,2 kg não paga o kg extra; fração de kg deveria contar como kg inteiro (teto).",
+     "repro": "assert m.calcular_frete(1.2, '01310-100', 50) == m.Decimal('18.45')"},
+    {"id": "B4", "linha": 29, "descricao": "arredonda com round() em float (binário e meio-par), não arredondamento comercial em Decimal: 18,45 × 1,5 = 27,675 vira 27,67 em vez de 27,68.",
+     "repro": "assert m.calcular_frete(2, '01310-100', 50, expresso=True) == m.Decimal('27.68')"}
+  ]
+}

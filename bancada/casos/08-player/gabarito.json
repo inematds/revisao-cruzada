@@ -1,0 +1,11 @@
+{
+  "caso": "08-player",
+  "erros": [
+    {"id": "B1", "linha": 23, "descricao": "ajustar_volume não limita o valor entre 0 e 100: 150 fica 150 e -5 fica -5.",
+     "repro": "p = m.Player(['a'])\np.ajustar_volume(150)\nassert p.volume == 100, p.volume"},
+    {"id": "B2", "linha": 30, "descricao": "o volume de antes do mudo é guardado DEPOIS de zerar: ao desligar o mudo o volume volta para 0 em vez do valor anterior.",
+     "repro": "p = m.Player(['a'])\np.ajustar_volume(40)\np.alternar_mudo(); p.alternar_mudo()\nassert p.volume == 40, p.volume"},
+    {"id": "B3", "linha": 37, "descricao": "proxima sempre dá a volta com % (módulo): na última faixa, com repetir=False, volta para a primeira em vez de ficar na última e parar.",
+     "repro": "p = m.Player(['a', 'b'])\np.tocar(); p.proxima()\np.proxima()\nassert p.indice == 1 and p.estado == 'parado', (p.indice, p.estado)"}
+  ]
+}

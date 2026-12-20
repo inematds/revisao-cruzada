@@ -1,0 +1,13 @@
+{
+  "caso": "07-normaliza",
+  "erros": [
+    {"id": "B1", "linha": 9, "descricao": "split(' ') em vez de split(): espaços repetidos no meio geram palavras vazias e o nome sai com espaço duplo.",
+     "repro": "assert m.normalizar_nome('maria  da silva') == 'Maria da Silva'"},
+    {"id": "B2", "linha": 12, "descricao": "a partícula é testada sem passar para minúscula: 'MARIA DA SILVA' vira 'Maria Da Silva'.",
+     "repro": "assert m.normalizar_nome('MARIA DA SILVA') == 'Maria da Silva'"},
+    {"id": "B3", "linha": 22, "descricao": "o re.sub com [^a-z0-9] roda antes do lower(): letras maiúsculas viram hífen e somem ('São Paulo' vira 'ao-aulo').",
+     "repro": "assert m.slug('São Paulo') == 'sao-paulo'"},
+    {"id": "B4", "linha": 24, "descricao": "o corte no tamanho máximo acontece depois do strip('-'): o slug cortado pode terminar em hífen.",
+     "repro": "assert not m.slug('a' * 59 + ' bcd').endswith('-')"}
+  ]
+}

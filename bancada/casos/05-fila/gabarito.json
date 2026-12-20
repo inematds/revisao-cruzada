@@ -1,0 +1,15 @@
+{
+  "caso": "05-fila",
+  "erros": [
+    {"id": "B1", "linha": 18, "descricao": "range(1, tentativas) executa uma tentativa a menos: com tentativas=3 só tenta 2 vezes.",
+     "repro": "n = []\ndef t():\n    n.append(1)\n    if len(n) < 3:\n        raise m.ErroTemporario('x')\n    return 'ok'\nassert m.com_retry(t, 3, dormir=lambda s: None) == 'ok'"},
+    {"id": "B2", "linha": 21, "descricao": "captura Exception (qualquer erro): ErroPermanente também é repetido em vez de subir na hora.",
+     "repro": "n = []\ndef t():\n    n.append(1)\n    raise m.ErroPermanente('400')\ntry:\n    m.com_retry(t, 5, dormir=lambda s: None)\nexcept m.ErroPermanente:\n    pass\nassert len(n) == 1, 'repetiu erro permanente %d vezes' % len(n)"},
+    {"id": "B3", "linha": 23, "descricao": "a espera não tem teto: ESPERA_MAXIMA (8 s) nunca é aplicada; com muitas tentativas a espera passa de 8 s.",
+     "repro": "e = []\ndef t():\n    raise m.ErroTemporario('x')\ntry:\n    m.com_retry(t, 10, espera_base=1, dormir=e.append)\nexcept Exception:\n    pass\nassert max(e) <= 8, max(e)"},
+    {"id": "B4", "linha": 25, "descricao": "quando todas as tentativas falham devolve None em silêncio em vez de levantar o último ErroTemporario.",
+     "repro": "def t():\n    raise m.ErroTemporario('x')\ntry:\n    r = m.com_retry(t, 3, dormir=lambda s: None)\nexcept m.ErroTemporario:\n    r = 'levantou'\nassert r == 'levantou'"},
+    {"id": "B5", "linha": 24, "descricao": "dorme também depois da última tentativa (espera inútil antes de desistir).",
+     "repro": "e, n = [], []\ndef t():\n    n.append(1)\n    raise m.ErroTemporario('x')\ntry:\n    m.com_retry(t, 3, espera_base=1, dormir=e.append)\nexcept Exception:\n    pass\nassert len(e) == len(n) - 1, 'execucoes %d, esperas %d' % (len(n), len(e))"}
+  ]
+}

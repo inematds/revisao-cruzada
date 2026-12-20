@@ -1,0 +1,11 @@
+{
+  "caso": "04-cache",
+  "erros": [
+    {"id": "B1", "linha": 17, "descricao": "popitem(last=True) tira a chave MAIS recente, não a usada há mais tempo: cheio, o cache joga fora justamente o que acabou de usar.",
+     "repro": "c = m.CacheTTL(60, max_itens=2, relogio=lambda: 0)\nc.set('a', 1); c.set('b', 2); c.set('c', 3)\nassert c.get('a') is None and c.get('b') == 2"},
+    {"id": "B2", "linha": 25, "descricao": "expiração usa > em vez de >=: com ttl 60, aos 60 s exatos o item ainda vale.",
+     "repro": "t = [0]\nc = m.CacheTTL(60, relogio=lambda: t[0])\nc.set('a', 1); t[0] = 60\nassert c.get('a') is None"},
+    {"id": "B3", "linha": 28, "descricao": "get não marca o uso (falta move_to_end): ler uma chave não a protege da saída LRU.",
+     "repro": "c = m.CacheTTL(60, max_itens=2, relogio=lambda: 0)\nc.set('a', 1); c.set('b', 2); c.get('a')\nassert list(c._d) == ['b', 'a'], 'a ordem de uso nao mudou'"}
+  ]
+}
