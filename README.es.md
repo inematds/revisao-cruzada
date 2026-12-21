@@ -24,10 +24,10 @@ Lee el repositorio https://github.com/inematds/revisao-cruzada (el README, resul
 
 | nivel | qué sucede | comando |
 |---|---|---|
-| 1. **Preguntar** (segunda opinión a ciegas) | el otro modelo hace la misma tarea sin ver tu trabajo. Una sesión nueva compara los resultados para ver en qué difieren | `python3 rc.py perguntar "Esta função cumpre a regra?" --arquivo f.py` |
-| 2. **Ida y vuelta** (debate) | A responde, B critica y emite `VEREDITO: DE ACORDO` o `DIVERGE`, y A revisa su respuesta. Si se alcanza el límite de rondas (3 por defecto) sin acuerdo, el script se detiene y avisa | `python3 rc.py idaevolta "Corrija f.py" --arquivo f.py --teto 3` |
-| 3. **Delegar** | le das una parte de la tarea al otro modelo y recuperas el resultado (con `--conferir`, A lo revisa antes de usarlo) | `python3 rc.py repassar "Escreva os testes" --arquivo f.py --para codex --conferir` |
-| 4. **Bucle** | A elabora un plan → B cuestiona el plan hasta llegar a un acuerdo (con un límite de rondas) → A lo ejecuta → C, con un contexto limpio, compara el resultado con el plan | `python3 rc.py laco "Corrija f.py" --arquivo f.py --saida obra/` |
+| 1. **Preguntar** (segunda opinión a ciegas) | el otro modelo hace la misma tarea sin ver tu trabajo. Una sesión nueva compara los resultados para ver en qué difieren | `python3 rc.py perguntar "¿Esta función cumple la regla?" --arquivo f.py` |
+| 2. **Ida y vuelta** (debate) | A responde, B critica y emite `VEREDITO: DE ACORDO` o `DIVERGE`, y A revisa su respuesta. Si se alcanza el límite de rondas (3 por defecto) sin acuerdo, el script se detiene y avisa | `python3 rc.py idaevolta "Corrige f.py" --arquivo f.py --teto 3` |
+| 3. **Delegar** | le das una parte de la tarea al otro modelo y recuperas el resultado (con `--conferir`, A lo revisa antes de usarlo) | `python3 rc.py repassar "Escribe las pruebas" --arquivo f.py --para codex --conferir` |
+| 4. **Bucle** | A elabora un plan → B cuestiona el plan hasta llegar a un acuerdo (con un límite de rondas) → A lo ejecuta → C, con un contexto limpio, compara el resultado con el plan | `python3 rc.py laco "Corrige f.py" --arquivo f.py --saida obra/` |
 
 El rol `--a` realiza la tarea (Claude por defecto), `--b` critica o recibe la parte delegada (Codex) y `--c` audita (Gemini).
 **Con un solo modelo**, usa `--so-um claude` (o `codex`, `gemini`). Cada rol se ejecuta en una sesión nueva (una nueva ejecución de `claude -p`), sin acceso a la conversación de las otras sesiones.
@@ -80,18 +80,18 @@ En promedio, cada llamada tardó 11 s con Claude, 15 s con una sesión nueva de 
 ### Ejecución
 ```bash
 git clone https://github.com/inematds/revisao-cruzada && cd revisao-cruzada
-python3 rc.py modelos                     # quem está logado
-python3 rc.py perguntar "Esta função cumpre a regra da docstring?" --arquivo exemplo/dividir_conta.py
-python3 rc.py medir                       # rodada 1 (~8 min); --rodada 2 para a difícil
-python3 bancada/resumo.py                 # reescreve resultados/RESUMO.md a partir dos JSON
-python3 -m unittest discover -s tests     # testes, sem chamar modelo
+python3 rc.py modelos                     # qué CLI tienen sesión iniciada
+python3 rc.py perguntar "¿Esta función cumple la regla del docstring?" --arquivo exemplo/dividir_conta.py
+python3 rc.py medir                       # ronda 1 (~8 min); --rodada 2 para la difícil
+python3 bancada/resumo.py                 # reescribe resultados/RESUMO.md a partir de los JSON
+python3 -m unittest discover -s tests     # pruebas, sin llamar a ningún modelo
 ```
 Las variables son `RC_TIMEOUT` (segundos por llamada, 300 por defecto), `RC_TETO` (rondas, 3 por defecto), `RC_CLAUDE_MODELO`, `RC_CODEX_MODELO`, `RC_GEMINI_MODELO` (`gemini-4-neon-high` por defecto) y `RC_LOG` (dónde guardar el registro).
 
 ### El proceso, de principio a fin
 1. 🧠 Terminas un trabajo con la IA y eliges el nivel en la tabla de arriba. Si solo tienes un modelo, usa `--so-um`.
 2. ⚙️ `python3 rc.py modelos` comprueba qué CLI responden.
-3. ⚙️ `python3 rc.py <nível> "<pedido>" --arquivo <arquivo> --saida <pasta>` prepara cada solicitud e incluye el contenido del archivo.
+3. ⚙️ `python3 rc.py <nivel> "<pedido>" --arquivo <archivo> --saida <carpeta>` prepara cada solicitud e incluye el contenido del archivo.
 4. 🤖 Cada rol se ejecuta en una sesión nueva, en una carpeta temporal vacía (`claude -p`, `codex exec`, `agy -p`), y cada sesión solo tiene acceso a su propia conversación.
 5. ⚙️ En el debate y en el bucle, el script lee la línea `VEREDITO:` y se detiene cuando hay acuerdo o se alcanza el límite. Si falta la línea, la ronda se considera sin acuerdo.
 6. ⚙️ En el bucle, el código se devuelve como texto y el script lo guarda en `<saida>/obra-laco/`. Las CLI se ejecutan sin permisos de edición.

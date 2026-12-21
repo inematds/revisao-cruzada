@@ -17,17 +17,17 @@ You spend hours working on a project with AI. It says, “Done, all the tests pa
 Open Claude Code, Codex, or Antigravity in your project and paste the following:
 
 ```text
-Read the repository at https://github.com/inematds/revisao-cruzada (the README, resultados/RESUMO.md, and the skill in .claude/skills/revisao-cruzada). Check which of these tools I'm signed in to through my subscription: Claude Code (claude), Codex (codex), and Antigravity (agy). Don't install anything or use an API key. Look at my project and tell me in plain language which of the 4 levels of cross review (ask "perguntar", back and forth "ida e volta", hand off "repassar", loop "laço") fits the work I just finished, who would take each role, and how long it should take. If I only have one model, show me how to use fresh sessions of that model. Don't change, install, or run anything until I say yes. Once I say yes, run just one level and show me the evidence: the snippet, the line, and the input that breaks it.
+Read the repository at https://github.com/inematds/revisao-cruzada (README.en.md, resultados/RESUMO.md, and the skill in .claude/skills/revisao-cruzada). Check which of these tools I'm signed in to through my subscription: Claude Code (claude), Codex (codex), and Antigravity (agy). Don't install anything or use an API key. Look at my project and tell me in plain language which of the 4 levels of cross review (ask "perguntar", back and forth "ida e volta", hand off "repassar", loop "laço") fits the work I just finished, who would take each role, and how long it should take. If I only have one model, show me how to use fresh sessions of that model. Don't change, install, or run anything until I say yes. Once I say yes, run just one level and show me the evidence: the snippet, the line, and the input that breaks it.
 ```
 
 ## The 4 levels
 
 | level | what happens | command |
 |---|---|---|
-| 1. **Ask** (blind second opinion) | The other model does the same task without seeing your work. A fresh session compares the two results and identifies where they differ. | `python3 rc.py perguntar "Esta função cumpre a regra?" --arquivo f.py` |
-| 2. **Back and forth** (debate) | A answers, B critiques and issues `VEREDITO: DE ACORDO` or `DIVERGE`, and A revises. If they reach the round limit (3 by default) without agreement, the script stops and tells you. | `python3 rc.py idaevolta "Corrija f.py" --arquivo f.py --teto 3` |
-| 3. **Hand off** | You give the other model part of the task and bring back the result. With `--conferir`, A checks it before using it. | `python3 rc.py repassar "Escreva os testes" --arquivo f.py --para codex --conferir` |
-| 4. **Loop** | A makes a plan → B challenges it until they agree or reach the round limit → A executes the plan → C starts with a clean context and compares the finished work with the plan. | `python3 rc.py laco "Corrija f.py" --arquivo f.py --saida obra/` |
+| 1. **Ask** (blind second opinion) | The other model does the same task without seeing your work. A fresh session compares the two results and identifies where they differ. | `python3 rc.py perguntar "Does this function follow the rule?" --arquivo f.py` |
+| 2. **Back and forth** (debate) | A answers, B critiques and issues `VEREDITO: DE ACORDO` or `DIVERGE`, and A revises. If they reach the round limit (3 by default) without agreement, the script stops and tells you. | `python3 rc.py idaevolta "Fix f.py" --arquivo f.py --teto 3` |
+| 3. **Hand off** | You give the other model part of the task and bring back the result. With `--conferir`, A checks it before using it. | `python3 rc.py repassar "Write the tests" --arquivo f.py --para codex --conferir` |
+| 4. **Loop** | A makes a plan → B challenges it until they agree or reach the round limit → A executes the plan → C starts with a clean context and compares the finished work with the plan. | `python3 rc.py laco "Fix f.py" --arquivo f.py --saida obra/` |
 
 `--a` does the work (Claude by default), `--b` critiques it or takes the handoff (Codex), and `--c` audits it (Gemini).
 **With just one model**, use `--so-um claude` (or `codex`, `gemini`). Each role gets a fresh session (a new `claude -p` process) with no access to the other sessions’ conversations.
@@ -84,11 +84,11 @@ Average time per call was 11 s for Claude, 15 s for the fresh Claude session, 8 
 
 ```bash
 git clone https://github.com/inematds/revisao-cruzada && cd revisao-cruzada
-python3 rc.py modelos                     # quem está logado
-python3 rc.py perguntar "Esta função cumpre a regra da docstring?" --arquivo exemplo/dividir_conta.py
-python3 rc.py medir                       # rodada 1 (~8 min); --rodada 2 para a difícil
-python3 bancada/resumo.py                 # reescreve resultados/RESUMO.md a partir dos JSON
-python3 -m unittest discover -s tests     # testes, sem chamar modelo
+python3 rc.py modelos                     # which CLIs are signed in
+python3 rc.py perguntar "Does this function follow the docstring rule?" --arquivo exemplo/dividir_conta.py
+python3 rc.py medir                       # round 1 (~8 min); --rodada 2 for the hard round
+python3 bancada/resumo.py                 # rewrites resultados/RESUMO.md from the JSON
+python3 -m unittest discover -s tests     # tests, no model calls
 ```
 
 The environment variables are `RC_TIMEOUT` (seconds per call, default 300), `RC_TETO` (rounds, default 3), `RC_CLAUDE_MODELO`, `RC_CODEX_MODELO`, `RC_GEMINI_MODELO` (default `gemini-4-neon-high`), and `RC_LOG` (where to write the log).
@@ -97,7 +97,7 @@ The environment variables are `RC_TIMEOUT` (seconds per call, default 300), `RC_
 
 1. 🧠 Finish a task with AI and choose a level from the table above. If you have just one model, use `--so-um`.
 2. ⚙️ `python3 rc.py modelos` checks which CLIs respond.
-3. ⚙️ `python3 rc.py <nível> "<pedido>" --arquivo <arquivo> --saida <pasta>` builds each prompt with the file contents included.
+3. ⚙️ `python3 rc.py <level> "<request>" --arquivo <file> --saida <folder>` builds each prompt with the file contents included.
 4. 🤖 Each role runs in a fresh session in an empty temporary directory (`claude -p`, `codex exec`, `agy -p`). Each session sees only its own conversation.
 5. ⚙️ In the debate and loop, the script reads the `VEREDITO:` line and stops when the models agree or reach the round limit. A missing line counts as no agreement.
 6. ⚙️ In the loop, the model returns code as text and the script writes it to `<saida>/obra-laco/`. The script withholds editing permission from every CLI.
