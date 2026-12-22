@@ -8,6 +8,8 @@
 
 Full guide (landing page and walkthrough) at **https://inematds.github.io/revisao-cruzada/guia/en/** · Build from scratch with [`PLAYBOOK.md`](PLAYBOOK.md) (in Portuguese)
 
+🎬 Video (56 s, in Portuguese): [Your agent approves its own work: the cross-review loop](https://www.youtube.com/watch?v=Ff5XAlZfGxA)
+
 ## What it is
 
 You spend hours working on a project with AI. It says, “Done, all the tests passed,” and the client runs into a bug later. AI is poor at checking its own work. It tests the cases it thought of and misses the ones it overlooked. This free kit brings in **another model** or a **fresh session** of the same model with a clean context to review the finished work. It offers 4 levels of involvement, from the lightest to the most thorough, and works with 3 models (Claude, Codex, and Gemini) or just one. It all runs on the subscription you already have, with no API key. We measured what cross review added using our own benchmark.

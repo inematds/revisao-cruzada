@@ -8,6 +8,8 @@
 
 Consulta la guía completa (página de presentación y paso a paso) en **https://inematds.github.io/revisao-cruzada/guia/es/** · Construye el kit desde cero con [`PLAYBOOK.md`](PLAYBOOK.md) (en portugués)
 
+🎬 Vídeo (56 s, en portugués): [Tu agente se aprueba a sí mismo: el bucle de la revisión cruzada](https://www.youtube.com/watch?v=Ff5XAlZfGxA)
+
 ## Qué es
 
 Pasas horas trabajando con la IA en un proyecto, te dice «listo, todas las pruebas pasaron» y el error aparece después, con el cliente. A la IA le cuesta revisar su propio trabajo. Prueba lo que se le ocurrió probar y pasa por alto lo demás. Este kit gratuito usa **otro modelo**, o una **sesión nueva** del mismo modelo con un contexto limpio, para revisar el trabajo terminado. Hay 4 niveles de participación, del más ligero al más completo, y funciona con 3 modelos (Claude, Codex y Gemini) o con uno solo. Todo con la suscripción que ya tienes, sin clave de API. Y medimos la mejora con nuestros propios datos.
