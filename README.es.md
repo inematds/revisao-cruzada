@@ -8,6 +8,8 @@
 
 Consulta la guía completa (página de presentación y paso a paso) en **https://inematds.github.io/revisao-cruzada/guia/es/** · Construye el kit desde cero con [`PLAYBOOK.md`](PLAYBOOK.md) (en portugués)
 
+🎬 Vídeo (3 min 41 s, en portugués): [Tu agente se aprueba a sí mismo: el bucle de la revisión cruzada, paso a paso](https://www.youtube.com/watch?v=E8xRNmr336g)
+
 🎬 Vídeo (56 s, en portugués): [Tu agente se aprueba a sí mismo: el bucle de la revisión cruzada](https://www.youtube.com/watch?v=Ff5XAlZfGxA)
 
 ## Qué es

@@ -8,6 +8,8 @@
 
 Full guide (landing page and walkthrough) at **https://inematds.github.io/revisao-cruzada/guia/en/** · Build from scratch with [`PLAYBOOK.md`](PLAYBOOK.md) (in Portuguese)
 
+🎬 Video (3 min 41 s, in Portuguese): [Your agent approves its own work: the cross-review loop, step by step](https://www.youtube.com/watch?v=E8xRNmr336g)
+
 🎬 Video (56 s, in Portuguese): [Your agent approves its own work: the cross-review loop](https://www.youtube.com/watch?v=Ff5XAlZfGxA)
 
 ## What it is

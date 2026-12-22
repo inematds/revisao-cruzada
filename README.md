@@ -8,6 +8,8 @@
 
 Guia completo (landing + passo a passo): **https://inematds.github.io/revisao-cruzada/guia/** · Construir do zero: [`PLAYBOOK.md`](PLAYBOOK.md)
 
+🎬 Vídeo (3 min 41 s): [Seu agente se autoaprova: o laço da revisão cruzada, passo a passo](https://www.youtube.com/watch?v=E8xRNmr336g)
+
 🎬 Vídeo (56 s): [Seu agente se autoaprova: o laço da revisão cruzada](https://www.youtube.com/watch?v=Ff5XAlZfGxA)
 
 ## O que é
