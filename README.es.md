@@ -69,6 +69,27 @@ En promedio, cada llamada tardó 11 s con Claude, 15 s con una sesión nueva de 
 
 **Alcance de los resultados.** La muestra es pequeña (12 cambios, 44 errores introducidos, 5 defectos adicionales y una ronda por configuración). Clasificamos los defectos adicionales después de la ronda, según el criterio escrito en `resultados/extras.json`. Los revisores vieron la lista de Claude, por lo que trabajaron en condiciones distintas a las de su primera revisión. Los resultados ofrecen un indicio preliminar.
 
+## Qué incluye el kit
+
+Este kit te ayuda a poner a otro modelo, o a una sesión nueva del mismo, a revisar el trabajo de tu IA antes de que llegue al cliente. Para eso, recibes lo siguiente:
+
+**Las piezas principales**
+
+- **[Preguntar](rc.py)**: pide la misma tarea a dos modelos, sin que uno vea al otro, y una sesión nueva compara las respuestas.
+- **[Ida y vuelta](rc.py)**: hace que un modelo responda y el otro lo critique, hasta ponerse de acuerdo o llegar al límite de rondas.
+- **[Delegar](rc.py)**: le pasa una parte del trabajo a otro modelo y trae el resultado; si quieres, el primero lo revisa.
+- **[Bucle](rc.py)**: pone a uno a armar el plan, a otro a buscarle fallas, al primero a ejecutarlo y a un tercero a comparar lo hecho con el plan.
+- **[Verificación de los modelos](rc.py)**: muestra cuáles de las tres herramientas están instaladas y prueba, con una instrucción corta, si cada una responde.
+- **[Instrucciones para tu IA](.claude/skills/revisao-cruzada/SKILL.md)**: le enseña a Claude Code a elegir el nivel según lo que le pidas en portugués; hay versiones cortas para Codex y Antigravity.
+
+**Qué más incluye**
+
+- **[Playbook (en portugués)](PLAYBOOK.md)**: muestra cómo construir el kit desde cero, paso a paso, con instrucciones listas para la IA y cómo revisar cada etapa.
+- **[Ejemplo sencillo](exemplo/dividir_conta.py)**: trae una función que divide la cuenta del restaurante, con un error puesto a propósito, para que pruebes los niveles.
+- **[Banco de medición](bancada)**: reúne 12 códigos cortos con 44 errores plantados y mide lo que encuentra cada modelo.
+- **[Resultados medidos](resultados)**: guarda las respuestas de los modelos, los puntajes y las conversaciones de demostración. La muestra es pequeña: es un indicio.
+- **[Pruebas del kit](tests)**: revisa, sin consumir tu suscripción, el límite de rondas, las fallas de respuesta y los números publicados.
+
 ---
 
 ## Instalación técnica

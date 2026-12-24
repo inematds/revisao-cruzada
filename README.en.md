@@ -71,6 +71,27 @@ Average time per call was 11 s for Claude, 15 s for the fresh Claude session, 8 
 
 **Caveat.** The sample was small (12 changes, 44 seeded bugs, 5 additional defects, and one run of each setup). We selected the additional defects after the round using the criteria in `resultados/extras.json`. The reviewers saw Claude’s list, so we can’t compare them directly with the first pass on equal terms. The results are preliminary.
 
+## What’s in the kit
+
+This kit helps you have another model, or a fresh session of the same one, check your AI's work before it reaches the client. Here’s what you get:
+
+**The main pieces**
+
+- **[Ask](rc.py)**: gives the same task to two models, neither seeing the other's work, and a fresh session compares the answers.
+- **[Back and forth](rc.py)**: has one model answer and the other critique it until they agree or reach the round limit.
+- **[Hand off](rc.py)**: gives one part of the work to another model and brings back the result; if you want, the first model checks it.
+- **[Loop](rc.py)**: has one model make a plan, another challenge it, the first carry it out, and a third compare the result with the plan.
+- **[Model check](rc.py)**: shows which of the three tools are installed and tests, with a short request, whether each one responds.
+- **[Instructions for your AI](.claude/skills/revisao-cruzada/SKILL.md)**: teaches Claude Code to choose the level based on your request in Portuguese; there are short versions for Codex and Antigravity.
+
+**What's included**
+
+- **[Playbook (in Portuguese)](PLAYBOOK.md)**: shows how to build the kit from scratch, step by step, with ready-made prompts for the AI and a way to check each stage.
+- **[Small example](exemplo/dividir_conta.py)**: includes a function that splits a restaurant bill, with a bug planted on purpose, so you can try out the levels.
+- **[Benchmark](bancada)**: gathers 12 short pieces of code with 44 planted errors and measures what each model finds.
+- **[Measured results](resultados)**: stores the models' answers, the scores, and the demo conversations. The sample is small, so treat it as an indication, not proof.
+- **[Kit tests](tests)**: checks the round limit, the handling of failed responses, and the published numbers without using your subscription.
+
 ---
 
 ## Technical setup

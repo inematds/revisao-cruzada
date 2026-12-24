@@ -69,6 +69,27 @@ Tempo médio por chamada: Claude 11 s, sessão nova do Claude 15 s, Codex 8 s, G
 
 **Ressalva:** amostra pequena (12 mudanças, 44 erros plantados, 5 extras, uma rodada de cada). Os extras foram separados por nós depois da rodada, com o critério escrito em `resultados/extras.json`. Os revisores viram a lista do Claude, então não dá para comparar a 1ª passada com eles de igual para igual. É indício, não garantia.
 
+## O que vem no kit
+
+Este kit serve para pôr outro modelo, ou uma sessão nova do mesmo, para conferir o trabalho da sua IA antes de ele chegar ao cliente. Para isso, você recebe:
+
+**As peças principais**
+
+- **[Perguntar](rc.py)**: pede a mesma tarefa a dois modelos, sem um ver o outro, e uma sessão nova compara as respostas.
+- **[Ida e volta](rc.py)**: faz um modelo responder e o outro criticar, até concordarem ou até o limite de rodadas.
+- **[Repassar](rc.py)**: entrega uma parte do trabalho a outro modelo e traz o resultado; se você quiser, o primeiro confere.
+- **[Laço](rc.py)**: põe um a planejar, outro a atacar o plano, o primeiro a executar e um terceiro a comparar o feito com o plano.
+- **[Checagem dos modelos](rc.py)**: mostra quais das três ferramentas estão instaladas e testa, com um pedido curto, se cada uma responde.
+- **[Instruções para a sua IA](.claude/skills/revisao-cruzada/SKILL.md)**: ensina o Claude Code a escolher o nível pelo seu pedido em português; há versões curtas para Codex e Antigravity.
+
+**O que vem junto**
+
+- **[Playbook](PLAYBOOK.md)**: mostra como construir o kit do zero, passo a passo, com pedidos prontos para a IA e como conferir cada etapa.
+- **[Exemplo pequeno](exemplo/dividir_conta.py)**: traz uma função que divide a conta do restaurante, com um defeito de propósito, para você testar os níveis.
+- **[Bancada de medição](bancada)**: reúne 12 códigos curtos com 44 erros plantados e mede o que cada modelo acha.
+- **[Resultados medidos](resultados)**: guarda as respostas dos modelos, os placares e as conversas de demonstração. A amostra é pequena: é indício.
+- **[Testes do kit](tests)**: confere, sem gastar da assinatura, o limite de rodadas, as falhas de resposta e os números publicados.
+
 ---
 
 ## Instalação técnica
