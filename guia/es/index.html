@@ -579,6 +579,28 @@
 </div>
 </div></section>
 
+<section id="custos"><style>#custos .cu-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:24px}#custos .cu-c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}#custos .cu-c h3{margin:0 0 8px;font-size:1.05rem}#custos .cu-c p{margin:0;color:var(--mut)}#custos .cu-t{margin-top:24px;border:1px solid var(--line);border-radius:14px;overflow:hidden}#custos table{width:100%;min-width:0;border-collapse:collapse;margin:0}#custos th,#custos td{text-align:left;vertical-align:top;padding:12px 14px;border:0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#custos tr:last-child td{border-bottom:0}#custos td:nth-child(n+3){color:var(--mut)}#custos .cu-n{margin-top:16px;color:var(--mut)}@media(max-width:640px){#custos tr:first-child{display:none}#custos tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)}#custos tr:last-child{border-bottom:0}#custos td{display:block;padding:2px 0;border:0}#custos td:first-child{font-weight:700}#custos td:nth-child(n+3)::before{content:attr(data-l) ': ';font-weight:600}}#custos code{display:inline-block;max-width:100%;overflow-wrap:anywhere}</style><div class="wrap">
+<p class="kicker">Cuánto cuesta</p>
+<h2>Qué es gratis y qué gasta IA</h2>
+<p class="sub">La guía y el kit son gratuitos. Necesitas tener al menos una suscripción: Claude Code, Codex o Antigravity. El kit no pide clave de API ni cobra por uso, pero cada llamada consume el límite de tu suscripción. Para saber cuánto cuesta la suscripción, revisa el precio en el sitio oficial.</p>
+<div class="cu-g">
+<div class="cu-c"><h3>🧠 IA</h3><p>Responde, critica, ejecuta la parte que le pides y revisa el resultado. Cada rol es una sesión nueva y consume el límite de la suscripción de la herramienta usada.</p></div>
+<div class="cu-c"><h3>⚙️ Programa, sin IA</h3><p>El <code>rc.py</code> arma los pedidos, cuenta las rondas, se detiene en el límite y guarda la conversación. Las pruebas del kit también se ejecutan sin gastar IA.</p></div>
+</div>
+<div class="cu-t"><table>
+<tr><th>Etapa</th><th>Quién lo hace</th><th>Qué gasta</th><th>Dónde se cambia el modelo</th></tr>
+<tr><td data-l="Etapa">Pegar el pedido listo y elegir el nivel de revisión</td><td data-l="Quién lo hace">🧠 IA que ya usas</td><td data-l="Qué gasta">límite de tu suscripción</td><td data-l="Dónde se cambia el modelo">el modelo de la sesión abierta</td></tr>
+<tr><td data-l="Etapa">Comprobar qué herramientas responden, con un pedido corto a cada una</td><td data-l="Quién lo hace">🧠 Claude, Codex y Gemini</td><td data-l="Qué gasta">límite de tu suscripción (poco)</td><td data-l="Dónde se cambia el modelo"><code>RC_CLAUDE_MODELO</code>, <code>RC_CODEX_MODELO</code>, <code>RC_GEMINI_MODELO</code></td></tr>
+<tr><td data-l="Etapa">Preguntar: dos responden sin verse y una sesión nueva compara</td><td data-l="Quién lo hace">🧠 Claude y Codex, por defecto</td><td data-l="Qué gasta">límite de tu suscripción (3 llamadas)</td><td data-l="Dónde se cambia el modelo"><code>--a</code>, <code>--b</code> o <code>--so-um</code>; modelo en <code>RC_CLAUDE_MODELO</code> y <code>RC_CODEX_MODELO</code></td></tr>
+<tr><td data-l="Etapa">Ida y vuelta: uno responde y el otro lo critica, hasta ponerse de acuerdo o llegar al límite de rondas</td><td data-l="Quién lo hace">🧠 Claude y Codex, por defecto</td><td data-l="Qué gasta">límite de tu suscripción, en cada ronda</td><td data-l="Dónde se cambia el modelo"><code>--a</code>, <code>--b</code> o <code>--so-um</code>; modelo en <code>RC_CLAUDE_MODELO</code> y <code>RC_CODEX_MODELO</code></td></tr>
+<tr><td data-l="Etapa">Delegar: otro modelo hace una parte del trabajo</td><td data-l="Quién lo hace">🧠 Codex, por defecto</td><td data-l="Qué gasta">límite de tu suscripción; <code>--conferir</code> suma una llamada</td><td data-l="Dónde se cambia el modelo"><code>--para</code> o <code>--so-um</code>; modelo en <code>RC_CODEX_MODELO</code></td></tr>
+<tr><td data-l="Etapa">Bucle: armar el plan, buscar fallas en él, ejecutarlo y revisar el resultado</td><td data-l="Quién lo hace">🧠 Claude, Codex y Gemini, por defecto</td><td data-l="Qué gasta">límite de tu suscripción (es el nivel más largo)</td><td data-l="Dónde se cambia el modelo"><code>--a</code>, <code>--b</code>, <code>--c</code> o <code>--so-um</code>; modelo en <code>RC_CLAUDE_MODELO</code>, <code>RC_CODEX_MODELO</code>, <code>RC_GEMINI_MODELO</code></td></tr>
+<tr><td data-l="Etapa">Ejecutar las pruebas del kit, si quieres</td><td data-l="Quién lo hace">⚙️ Python en tu computadora</td><td data-l="Qué gasta">nada</td><td data-l="Dónde se cambia el modelo">no usa modelo</td></tr>
+<tr><td data-l="Etapa">Leer las diferencias, revisar la evidencia y decidir qué se incorpora</td><td data-l="Quién lo hace">🙋 tú</td><td data-l="Qué gasta">nada</td><td data-l="Dónde se cambia el modelo">no usa modelo</td></tr>
+</table></div>
+<p class="cu-n">Las variables se leen en el <code>rc.py</code>; si no las defines, Claude y Codex usan el modelo por defecto de tu cuenta. Más rondas consumen más: el límite por defecto es 3 y se cambia con <code>--teto</code> o <code>RC_TETO</code>.</p>
+</div></section>
+
 <section id="precisa"><div class="wrap">
 <p class="kicker">Antes de instalar</p>
 <h2>Lo que necesitas y lo que el kit no promete</h2>

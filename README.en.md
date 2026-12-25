@@ -71,6 +71,13 @@ Average time per call was 11 s for Claude, 15 s for the fresh Claude session, 8 
 
 **Caveat.** The sample was small (12 changes, 44 seeded bugs, 5 additional defects, and one run of each setup). We selected the additional defects after the round using the criteria in `resultados/extras.json`. The reviewers saw Claude’s list, so we can’t compare them directly with the first pass on equal terms. The results are preliminary.
 
+## How much it costs
+
+The guide and the kit are free. You need at least one subscription: Claude Code, Codex, or Antigravity. The kit doesn't ask for an API key or charge per use, but every call counts toward your subscription's usage limit. For the subscription price, check the official website.
+
+- **🧠 AI:** Answers, critiques, carries out the part it was given, and checks the result. Each role is a fresh session and counts toward the usage limit of the tool's subscription.
+- **⚙️ Software, no AI:** `rc.py` builds the requests, counts the rounds, stops at the limit, and saves the conversation. The kit's tests also run without using any AI.
+
 ## What’s in the kit
 
 This kit helps you have another model, or a fresh session of the same one, check your AI's work before it reaches the client. Here’s what you get:

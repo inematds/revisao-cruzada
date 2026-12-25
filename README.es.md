@@ -69,6 +69,13 @@ En promedio, cada llamada tardó 11 s con Claude, 15 s con una sesión nueva de 
 
 **Alcance de los resultados.** La muestra es pequeña (12 cambios, 44 errores introducidos, 5 defectos adicionales y una ronda por configuración). Clasificamos los defectos adicionales después de la ronda, según el criterio escrito en `resultados/extras.json`. Los revisores vieron la lista de Claude, por lo que trabajaron en condiciones distintas a las de su primera revisión. Los resultados ofrecen un indicio preliminar.
 
+## Cuánto cuesta
+
+La guía y el kit son gratuitos. Necesitas tener al menos una suscripción: Claude Code, Codex o Antigravity. El kit no pide clave de API ni cobra por uso, pero cada llamada consume el límite de tu suscripción. Para saber cuánto cuesta la suscripción, revisa el precio en el sitio oficial.
+
+- **🧠 IA:** Responde, critica, ejecuta la parte que le pides y revisa el resultado. Cada rol es una sesión nueva y consume el límite de la suscripción de la herramienta usada.
+- **⚙️ Programa, sin IA:** El `rc.py` arma los pedidos, cuenta las rondas, se detiene en el límite y guarda la conversación. Las pruebas del kit también se ejecutan sin gastar IA.
+
 ## Qué incluye el kit
 
 Este kit te ayuda a poner a otro modelo, o a una sesión nueva del mismo, a revisar el trabajo de tu IA antes de que llegue al cliente. Para eso, recibes lo siguiente:

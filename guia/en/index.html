@@ -579,6 +579,28 @@
 </div>
 </div></section>
 
+<section id="custos"><style>#custos .cu-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:24px}#custos .cu-c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}#custos .cu-c h3{margin:0 0 8px;font-size:1.05rem}#custos .cu-c p{margin:0;color:var(--mut)}#custos .cu-t{margin-top:24px;border:1px solid var(--line);border-radius:14px;overflow:hidden}#custos table{width:100%;min-width:0;border-collapse:collapse;margin:0}#custos th,#custos td{text-align:left;vertical-align:top;padding:12px 14px;border:0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#custos tr:last-child td{border-bottom:0}#custos td:nth-child(n+3){color:var(--mut)}#custos .cu-n{margin-top:16px;color:var(--mut)}@media(max-width:640px){#custos tr:first-child{display:none}#custos tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)}#custos tr:last-child{border-bottom:0}#custos td{display:block;padding:2px 0;border:0}#custos td:first-child{font-weight:700}#custos td:nth-child(n+3)::before{content:attr(data-l) ': ';font-weight:600}}#custos code{display:inline-block;max-width:100%;overflow-wrap:anywhere}</style><div class="wrap">
+<p class="kicker">How much it costs</p>
+<h2>What’s free and what uses AI</h2>
+<p class="sub">The guide and the kit are free. You need at least one subscription: Claude Code, Codex, or Antigravity. The kit doesn't ask for an API key or charge per use, but every call counts toward your subscription's usage limit. For the subscription price, check the official website.</p>
+<div class="cu-g">
+<div class="cu-c"><h3>🧠 AI</h3><p>Answers, critiques, carries out the part it was given, and checks the result. Each role is a fresh session and counts toward the usage limit of the tool's subscription.</p></div>
+<div class="cu-c"><h3>⚙️ Software, no AI</h3><p><code>rc.py</code> builds the requests, counts the rounds, stops at the limit, and saves the conversation. The kit's tests also run without using any AI.</p></div>
+</div>
+<div class="cu-t"><table>
+<tr><th>Step</th><th>Who does it</th><th>What it uses</th><th>Where to change the model</th></tr>
+<tr><td data-l="Step">Paste the ready-made request and choose the review level</td><td data-l="Who does it">🧠 The AI you already use</td><td data-l="What it uses">your subscription's usage limit</td><td data-l="Where to change the model">the model in the open session</td></tr>
+<tr><td data-l="Step">Check which tools respond, with a short request to each one</td><td data-l="Who does it">🧠 Claude, Codex, and Gemini</td><td data-l="What it uses">your subscription's usage limit (a little)</td><td data-l="Where to change the model"><code>RC_CLAUDE_MODELO</code>, <code>RC_CODEX_MODELO</code>, <code>RC_GEMINI_MODELO</code></td></tr>
+<tr><td data-l="Step">Ask: two models answer without seeing each other's work, and a fresh session compares the results</td><td data-l="Who does it">🧠 Claude and Codex, by default</td><td data-l="What it uses">your subscription's usage limit (3 calls)</td><td data-l="Where to change the model"><code>--a</code>, <code>--b</code>, or <code>--so-um</code>; model in <code>RC_CLAUDE_MODELO</code> and <code>RC_CODEX_MODELO</code></td></tr>
+<tr><td data-l="Step">Back and forth: one answers and the other critiques it, until they agree or reach the round limit</td><td data-l="Who does it">🧠 Claude and Codex, by default</td><td data-l="What it uses">your subscription's usage limit, every round</td><td data-l="Where to change the model"><code>--a</code>, <code>--b</code>, or <code>--so-um</code>; model in <code>RC_CLAUDE_MODELO</code> and <code>RC_CODEX_MODELO</code></td></tr>
+<tr><td data-l="Step">Hand off: another model does one part of the task</td><td data-l="Who does it">🧠 Codex, by default</td><td data-l="What it uses">your subscription's usage limit; <code>--conferir</code> adds one call</td><td data-l="Where to change the model"><code>--para</code> or <code>--so-um</code>; model in <code>RC_CODEX_MODELO</code></td></tr>
+<tr><td data-l="Step">Loop: make a plan, challenge it, carry it out, and check the result</td><td data-l="Who does it">🧠 Claude, Codex, and Gemini, by default</td><td data-l="What it uses">your subscription's usage limit (this is the longest level)</td><td data-l="Where to change the model"><code>--a</code>, <code>--b</code>, <code>--c</code>, or <code>--so-um</code>; model in <code>RC_CLAUDE_MODELO</code>, <code>RC_CODEX_MODELO</code>, <code>RC_GEMINI_MODELO</code></td></tr>
+<tr><td data-l="Step">Run the kit's tests, if you want</td><td data-l="Who does it">⚙️ Python on your computer</td><td data-l="What it uses">nothing</td><td data-l="Where to change the model">no model used</td></tr>
+<tr><td data-l="Step">Read the disagreements, check the evidence, and decide what goes in</td><td data-l="Who does it">🙋 you</td><td data-l="What it uses">nothing</td><td data-l="Where to change the model">no model used</td></tr>
+</table></div>
+<p class="cu-n">The variables are read in <code>rc.py</code>; if you don't set them, Claude and Codex use your account's default. More rounds use more: the default limit is 3, and you can change it with <code>--teto</code> or <code>RC_TETO</code>.</p>
+</div></section>
+
 <section id="precisa"><div class="wrap">
 <p class="kicker">Before you install</p>
 <h2>What you need and what the kit can’t promise</h2>
